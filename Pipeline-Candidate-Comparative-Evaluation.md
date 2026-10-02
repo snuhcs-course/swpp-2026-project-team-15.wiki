@@ -37,24 +37,24 @@ flowchart LR
         VLM["Gemini 1.5 Flash-8B<br/>(Open-Vocab Mentions: M)"]
         FastEmbed["FastEmbed MiniLM<br/>(384-d In-Memory Embedding)"]
         MetricAdapter["P2 Linear Metric Adapter<br/>(InfoNCE Hard-Negative Split)"]
-        DB[(Canonical Entity Matrix<br/>500 items x 384 float32<br/>0.768 MB in-memory)]
+        DB[("Canonical Entity Matrix<br/>500 items x 384 float32<br/>0.768 MB in-memory")]
     end
 
     subgraph RecommendationEngine["Deterministic Safety & Ranking"]
         AllergenGuard["O(1) Direct Allergen Guard<br/>ci.allergens ∩ User_Allergies = ∅"]
         LexicoDAG["P4 Lexicographical DAG<br/>Core Prerequisite (matched_core >= 1)<br/>Category: Main > Side > Sauce"]
-        RecipeDB[(Verified Recipe DB)]
+        RecipeDB[("Verified Recipe DB")]
     end
 
-    Cam -->|Upload JPEG| VLM
-    VLM -->|Tag Strings & Conf (45 tokens)| FastEmbed
-    FastEmbed -->|Raw Vector: v| MetricAdapter
-    MetricAdapter -->|Adapted Vector: z| DB
-    DB -->|Resolved Canonical IDs| ChipUI
-    ChipUI -->|Confirmed Ingredient IDs| AllergenGuard
-    AllergenGuard -->|Safe Candidates| LexicoDAG
+    Cam -->|"Upload JPEG"| VLM
+    VLM -->|"Tag Strings & Conf (45 tokens)"| FastEmbed
+    FastEmbed -->|"Raw Vector: v"| MetricAdapter
+    MetricAdapter -->|"Adapted Vector: z"| DB
+    DB -->|"Resolved Canonical IDs"| ChipUI
+    ChipUI -->|"Confirmed Ingredient IDs"| AllergenGuard
+    AllergenGuard -->|"Safe Candidates"| LexicoDAG
     RecipeDB --> LexicoDAG
-    LexicoDAG -->|Top Ranked Recipes (Utility: 0.95)| ResultUI
+    LexicoDAG -->|"Top Ranked Recipes (Utility: 0.95)"| ResultUI
 ```
 
 ---

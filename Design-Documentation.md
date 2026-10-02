@@ -14,11 +14,11 @@ The vision-to-recipe pipeline bridges mobile camera imagery with safe, realistic
 
 ```mermaid
 flowchart LR
-    A["Camera Image"] -->|Gemini 1.5 Flash-8B| B["Open-Vocab Tags<br/>(BBox omitted, 45 tok)"]
-    B -->|FastEmbed MiniLM + P2 Adapter| C["Canonical ID Resolution<br/>(In-Memory 0.768 MB)"]
-    C -->|Figma Client UI| D["Tag Chip Review<br/>(1-Tap Confirm/Delete)"]
-    D -->|Deterministic Check| E["Allergen Safe Subset<br/>(ci.allergens ∩ U_A = ∅)"]
-    E -->|P4 Lexicographical DAG| F["Ranked Recipe Cards<br/>(Core >= 1 Prerequisite)"]
+    A["Camera Image"] -->|"Gemini 1.5 Flash-8B"| B["Open-Vocab Tags<br/>(BBox omitted, 45 tok)"]
+    B -->|"FastEmbed MiniLM + P2 Adapter"| C["Canonical ID Resolution<br/>(In-Memory 0.768 MB)"]
+    C -->|"Figma Client UI"| D["Tag Chip Review<br/>(1-Tap Confirm/Delete)"]
+    D -->|"Deterministic Check"| E["Allergen Safe Subset<br/>(ci.allergens ∩ U_A = ∅)"]
+    E -->|"P4 Lexicographical DAG"| F["Ranked Recipe Cards<br/>(Core >= 1 Prerequisite)"]
 ```
 
 ---
