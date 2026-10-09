@@ -8,8 +8,11 @@
 
 ## Documentation
 
+* **[[Requirements-and-Specifications]]** · [[한국어|Requirements-and-Specifications-ko]]
 * **[[Design-Documentation]]**
+  * [[한국어|Design-Documentation-ko]]
 * **[[Pipeline-Candidate-Comparative-Evaluation]]**
+* **[[Vision-to-Recipe-Research-Design]]** (Iteration 1 research archive)
 * **[[Recipe-Database]]**
 * **[[Project-Management]]**
 

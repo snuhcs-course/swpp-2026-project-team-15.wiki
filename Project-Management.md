@@ -13,4 +13,11 @@ Iteration 1 closes on 2026-10-09. Hyeokjun Kweon is the Iteration 1 PM; the sche
 - [Decision log and open choices](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/decisions.md)
 - [PM handoff checklist](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/pm-handoff.md)
 
+## Submission documentation
+
+- [[Requirements-and-Specifications]] and [[Requirements-and-Specifications-ko]]
+- [[Design-Documentation]] and [[Design-Documentation-ko]]
+
+The English Wiki pages are the course-facing versions. Their Markdown sources and Korean counterparts are in the [documentation PR](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/2) under `docs/submission/iteration-1/`. The Word/PDF copies should be checked against these pages before submission. Annotated screen wireframes still need to be added to the Requirements & Specifications PDF and Wiki page.
+
 For technical detail, see [[Design-Documentation]], [[Pipeline-Candidate-Comparative-Evaluation]], and [[Recipe-Database]]. The research benchmark is a limited simulation and should not be cited as measured real-photo recognition quality.

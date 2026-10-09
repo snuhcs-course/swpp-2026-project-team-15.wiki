@@ -1,106 +1,175 @@
-# Design Documentation
+# My Little Chef — Design Documentation
 
-> **Implementation note (2026-10-09):** The pipeline and ADRs below describe research candidates and target architecture. The Android prototype still uses mock data; the server flow has not been integrated. Benchmark scores in this Wiki come from simulated inputs and should not be interpreted as real-photo recognition results.
+**Team 15 · Iteration 1 · 2026-10-09 · version 0.3**
 
-> **Team**: 15 (My Little Chef)  
-> **Topic**: Vision-to-Recipe Pipeline Architecture & Technical Decisions
+**Languages:** [[English|Design-Documentation]] · [[한국어|Design-Documentation-ko]]
+**Scope:** Implemented prototypes and proposed integration are labeled separately. API and model choices remain open.
 
----
+## Document Revision History
 
-## 3. Vision-to-Recipe Pipeline Architecture & Technical Decisions
+| Version | Date | Changes |
+| --- | --- | --- |
+| 0.1 | 2026-10-09 | Combined Android, recipe database, and research work into an Iteration 1 system design draft; recorded integration gaps and Iteration 2 decisions. |
+| 0.2 | 2026-10-09 | Added the merged repository evidence and PM handoff references; identified schedule claims needing scope review. |
+| 0.3 | 2026-10-09 | Added current library information, a bilingual source, and explicit PDF/Wiki scope notes. |
 
-> *For the comprehensive benchmark suite methodology, raw JSON data, and loss formulations, see the dedicated research report: [[Pipeline-Candidate-Comparative-Evaluation]].*
+## 1. Scope and Current System State
 
-### 3.1 Architecture Overview & Data Flow
-The vision-to-recipe pipeline bridges mobile camera imagery with safe, realistic meal recommendation through four deterministic stages:
+My Little Chef aims to turn a user's confirmed ingredients, cooking tools, and allergy restrictions into practical one-serving recipe recommendations. Iteration 1 produced three separate artifacts:
+
+1. An Android prototype that demonstrates onboarding, profile editing, capture/manual entry, mock ingredient analysis, a digital refrigerator, recipe cards/details, and favorites. Its analysis response and recipes are preset data; it does not call a production recognition or recommendation service.
+2. A SQLite recipe-data prototype with an eight-table schema and CSV importer. It contains source recipes, steps, ingredient names, and recipe-ingredient rows, but it has not been connected to the Android client.
+3. A Python research branch comparing ingredient-name normalization and recommendation ideas using simulated recognition strings and a small research recipe set. Its reported diagnostic metrics are not measurements of the Android app on real refrigerator images.
+
+The following sections first document what exists, then mark proposed contracts and technologies for Iteration 2. A design candidate is not a deployment claim.
+
+## 2. System Architecture and Data Flow
+
+### 2.1 Iteration 1 component boundaries
 
 ```mermaid
 flowchart LR
-    A["Camera Image"] -->|"Gemini 1.5 Flash-8B"| B["Open-Vocab Tags<br/>(BBox omitted, 45 tok)"]
-    B -->|"FastEmbed MiniLM + P2 Adapter"| C["Canonical ID Resolution<br/>(In-Memory 0.768 MB)"]
-    C -->|"Figma Client UI"| D["Tag Chip Review<br/>(1-Tap Confirm/Delete)"]
-    D -->|"Deterministic Check"| E["Allergen Safe Subset<br/>(ci.allergens ∩ U_A = ∅)"]
-    E -->|"P4 Lexicographical DAG"| F["Ranked Recipe Cards<br/>(Core >= 1 Prerequisite)"]
+    User[User] --> Android[Android UI prototype]
+    Android --> Mock[Preset ingredient and recipe data]
+    CSV[Eight prepared CSV files] --> Importer[Python CSV importer]
+    Importer --> SQLite[(Local SQLite recipe database)]
+    Simulated[Simulated ingredient mentions] --> Research[Research comparison pipelines]
+    Research --> SmallDB[(Research-only ingredient and recipe set)]
 ```
 
----
+The arrows above are implemented or directly represented in the current branches. There is no Android-to-server arrow in Iteration 1 because no integrated API call has been confirmed.
 
-### 3.2 Key Architectural Decisions & Rationale (ADR)
+### 2.2 Proposed integration path
 
-1. **ADR 1: Open-Vocabulary Tag Ingestion over Spatial Bounding Boxes**
-   * *Decision*: Discard spatial coordinate arrays ($[ymin, xmin, ymax, xmax]$) from VLM prompt/response.
-   * *Rationale*: Evaluated against legacy YOLO/BBox (P0), omitting BBox reduces visual prompt token usage by **77.7% (202 $\to$ 45 tokens)**, slashing API latency and cost while improving Korean brand recognition recall from **0.0% to 100.0%**.
-2. **ADR 2: In-Memory BLAS Matrix Multiplication over External Vector DB**
-   * *Decision*: Store standardized ingredient embeddings ($500 \times 384$ float32, **0.768 MB**) directly in backend process RAM as a contiguous NumPy array.
-   * *Rationale*: Eliminates external container infrastructure (Milvus/Qdrant) and network serialization overhead (saving $2 \sim 10\,\text{ms}$ per query). Similarity search completes in **$< 0.05\,\text{ms}$** via single BLAS dot-product.
-3. **ADR 3: Learned Metric Adaptation for Culinary Sibling Disambiguation (P2)**
-   * *Decision*: Train a lightweight $384 \times 384$ linear projection head ($W$) using InfoNCE contrastive loss with domain hard negatives (`국간장` vs `진간장`, `애호박` vs `단호박`).
-   * *Rationale*: Pre-trained sentence transformers confuse culinary siblings (50.0% accuracy). P2 elevates sibling accuracy to **100.0%** in latent space without brittle string rules. The matrix is static (42 $\mu\text{s}$ CPU overhead); training set size does not impact runtime latency.
-4. **ADR 4: Lexicographical Structural Utility over Arbitrary Float Weights (P4)**
-   * *Decision*: Enforce a discrete prerequisite (`matched_core >= 1` for main meals) and rank recipes via strict relational tuple `(Category -> Feasibility -> Core Ratio -> Sub Ratio -> Pantry Ratio -> Missing Count)`.
-   * *Rationale*: Eliminates arbitrary float weights (e.g., 0.6/0.3/0.1) and prevents "condiment spam" (recommending dipping sauce as a dinner meal), raising dinner cooking utility from **0.50 to 0.95**.
-5. **ADR 5: Deferring Out-of-Vocabulary Clutter to Client Tag Chip UI (Rejection of P3)**
-   * *Decision*: Avoid strict backend cosine rejection gating (P3) and route non-food clutter to the Figma "Ingredient Tag Chip Confirmation" screen.
-   * *Rationale*: Empirical testing revealed scalar cosine thresholds on sentence embeddings fail to reliably classify food-ness, inadvertently dropping valid groceries (`깐마늘 500g`, `파프리카`) while letting clutter (`물티슈`) pass. The client UI's 1-tap delete chip provides a safe, transparent human-in-the-loop filter.
+The team meeting identified two server operations:
 
----
-
-### 3.3 Prototype Exploration: What Worked vs. What Did Not Work
-*(In compliance with SNU SWPP Iteration 1 Guidelines - Slide 19)*
-
-| Component / Technique | Attempted Implementation | Outcome | Decision & Post-Mortem |
-| :--- | :--- | :---: | :--- |
-| **P0: Closed-Vocab BBox** | 15-class fixed detector + SQL `LIKE` | **Failed** | Collapsed on real brand packaging (Recall: 0.0%). Deprecated. |
-| **P1: Open-Tag FastEmbed** | Gemini tags + in-memory 384-d vectors | **Success** | 100% brand recall, 77.7% token savings, 0 allergen violations. Adopted as base. |
-| **P2: Metric Adapter** | InfoNCE contrastive projection head | **Success** | Sibling accuracy 50% $\to$ 100%. 0.768 MB static weights. Adopted. |
-| **P3: Cosine Gating** | ROC-AUC calibrated threshold ($\tau = 0.8634$)| **Failed** | Dropped real groceries (`깐마늘`, `파프리카`). Standalone gating rejected. |
-| **P4: Structural DAG** | Discrete prerequisite + lexicographical sort | **Success** | Utility 0.50 $\to$ 0.95 without magic numbers. Adopted. |
-| **P5: Practical Fusion** | P1 Base + P2 Adapter + P4 DAG Sorter | **Success** | Combines 100% sibling acc + 0.95 utility in 15.64 ms. **Proposed production stack.** |
-
----
-
-### 3.4 Production Candidates & Empirical Benchmark Summary
-
-| Evaluation Dimension | Candidate A (Lean P1) | Candidate B (Practical Fusion P5) |
-| :--- | :--- | :--- |
-| **Component Stack** | VLM Tagging + FastEmbed + SQL | VLM + FastEmbed + P2 Adapter + P4 DAG Sort |
-| **End-to-End Latency** | **11.99 ms** | **15.64 ms** (Real-time OK) |
-| **Visual Prompt Tokens** | **45 tokens** | **45 tokens** (77.7% reduction vs baseline) |
-| **Brand Package Recall** | **100.0%** | **100.0%** |
-| **Sibling Confusable Acc** | 50.0% (User must correct chips) | **100.0% (Engine automatically resolves)** |
-| **Dinner Cooking Utility** | 0.50 (Prone to condiment spam) | **0.95 (Core prerequisite strictly enforced)** |
-| **Allergen Violations** | **0 (Guaranteed Safe)** | **0 (Guaranteed Safe)** |
-| **Production Fit** | Fast integration baseline | **Recommended MVP Production Stack** |
-
----
-
-### 3.5 Interface & API Data Contract (Backend to Mobile Client)
-
-The vision ingestion endpoint emits a normalized JSON contract directly consumed by the Android/Figma Tag Chip screen:
-
-```json
-{
-  "status": "success",
-  "latency_ms": 15.64,
-  "detected_mentions": [
-    {
-      "raw_text": "제주산 신선 흑돼지 삼겹살 500g",
-      "canonical_id": 12,
-      "canonical_name": "돼지고기",
-      "role": "CORE",
-      "confidence": 0.94,
-      "allergens": []
-    },
-    {
-      "raw_text": "백설 맑은 국간장 500ml",
-      "canonical_id": 41,
-      "canonical_name": "국간장",
-      "role": "PANTRY",
-      "confidence": 0.91,
-      "allergens": ["대두", "밀"]
-    }
-  ],
-  "client_action_required": "CONFIRM_TAG_CHIPS"
-}
+```mermaid
+flowchart LR
+    Camera[Android photo capture] --> ReviewAPI[Image analysis API]
+    ReviewAPI --> Chips[User confirms ingredient candidates]
+    Chips --> Inventory[Confirmed available ingredients]
+    Profile[Allergies and cooking tools] --> RecommendAPI[Recommendation API]
+    Inventory --> RecommendAPI
+    RecipeDB[(Curated recipe database)] --> RecommendAPI
+    RecommendAPI --> Cards[Feasible and missing-item recipe cards]
+    Cards --> Detail[Source recipe and labeled adjustments]
 ```
-* **Client Hand-off**: The user sees `"돼지고기"` and `"국간장"` chips rendered on screen. Any non-food clutter can be removed with a single tap `[x]` prior to triggering the recipe recommendation query.
+
+The Android client should remain responsible for user input, correction, navigation, and display. A server would receive an image and return candidate ingredients for review; separately, it would receive the confirmed inventory and profile constraints and return ranked recipes. The exact framework, inventory persistence location, authentication approach, and final API schemas have not been selected.
+
+### 2.3 Draft interface contracts
+
+These examples are **design proposals**, not implemented endpoints. Their purpose is to make the Android/server handoff reviewable.
+
+| Operation | Draft request | Draft response | Required failure behavior |
+| --- | --- | --- | --- |
+| Analyze image | Photo and optional client request ID | Candidate ingredient ID/name, source text, confidence or uncertainty indicator | Clear error or empty-candidate response; user can retry or enter manually |
+| Recommend recipes | Confirmed ingredient IDs, available tools, allergy restrictions, optional filters | Ranked recipe IDs, ready/missing status, missing items/tools, explanation | Empty result explains why; unknown allergy metadata must not be labeled safe |
+
+An analysis response must remain **unconfirmed** until the user reviews it. The server must not silently treat a guessed ingredient as owned. The recommendation request should use confirmed ingredient IDs instead of raw image labels to avoid different spellings in the recipe database.
+
+## 3. Android Client
+
+The Android branch follows a screen and ViewModel structure. It includes navigation, onboarding/profile screens, camera preview or gallery access, manual ingredient entry, a mock analysis screen, refrigerator view, recipe list/detail screens, and favorites. The observed demo exercises a successful mock flow on a physical phone.
+
+The current Gradle project uses Kotlin, Jetpack Compose with Material 3, AndroidX Navigation and Lifecycle, CameraX for camera preview, and Coil Compose for image display. `MainActivity` is the entry point, `AppNavHost` owns screen navigation, and `FridgeViewModel`/`UserViewModel` hold UI state. The current `AnalyzeScreen` waits two seconds and displays `Preset.analyzeResult`; it does not infer from pixels. The declared `minSdk` is 36, so device coverage should be reviewed before broader deployment.
+
+Current limits relevant to design:
+
+- The analysis screen returns preset ingredients after a delay; it does not infer ingredients from camera pixels.
+- Recipe cards use sample recipes rather than the 537-row SQLite dataset.
+- Inventory/profile values are held in app state and are not confirmed as persistent across restarts or synchronized with a server.
+- The current UI does not provide a verified allergy filter, tool feasibility check, one-serving conversion, or complete empty/error states.
+- Duplicate ingredient entries can occur when manual and mock-detected items are both added; confirmed items need a canonical identity and merge rule.
+
+The Iteration 2 client design should keep the current user confirmation step while replacing preset responses with the two server operations. The team should decide whether pantry data is stored locally (for example, with Room) or on the server before implementing persistence; both require a clear update and deletion contract.
+
+## 4. Recipe Database and Data Model
+
+### 4.1 Source and import
+
+The source datasets are the public recipe basic information, process information, and ingredient information supplied through the agricultural data portal. The ingredient file was obtained after a download request to the provider. The team converted these inputs into eight entity CSV files and imports them with `server/db/import_recipes.py` on the DB branch. The source CSVs are supplied separately and are not currently committed to the code repository.
+
+The importer checks headers, positive integer IDs, string lengths, and foreign keys. Empty values become SQL `NULL`. It creates a new database and refuses to overwrite an existing one. The current local prototype contains **537 recipes, 2,870 steps, 701 distinct ingredient names, and 5,933 recipe-ingredient rows**. Tool, recipe-tool, allergen, and ingredient-allergen tables exist but have no data.
+
+### 4.2 Current relational structure
+
+```mermaid
+erDiagram
+    recipe ||--|{ recipe_step : has
+    recipe ||--o{ recipe_ingredient : uses
+    ingredient ||--o{ recipe_ingredient : appears_in
+    recipe ||--o{ recipe_cooking_tool : requires
+    cooking_tool ||--o{ recipe_cooking_tool : used_in
+    ingredient ||--o{ ingredient_allergen : associated_with
+    allergen ||--o{ ingredient_allergen : associated_with
+```
+
+`recipe_ingredient` has its own primary key (`recipe_ingredient_id`) because the same ingredient can occur more than once in one recipe with different source quantities or categories. `ingredient.name` removes bracketed preparation-group prefixes for matching, while `recipe_ingredient.original_name` keeps the original source label. `quantity_text` retains raw strings such as `200g` and `약간`; eight source rows have no amount. `ingredient_type_code` retains the provider's main/secondary/seasoning classification. This classification does not establish whether an ingredient is essential or which cooking step consumes it.
+
+The source's recipe and step image URL fields cannot be relied upon. The provider indicated those URLs are unused. Representative images for selected recipes must be collected separately with appropriate source and reuse checks.
+
+### 4.3 Data preparation required for one-person meals
+
+The raw 537 recipes are a source pool, not a curated one-serving product set. Before a recipe can be marked immediately cookable, the team needs to select a practical subset and review: required versus optional ingredients, cooking tools, allergy metadata, source/attribution, instructions, quantity units, serving counts, and whether scaling to one serving is meaningful. Text such as `약간` or a missing source amount cannot be converted by simple arithmetic. The service should display source amounts or mark a conversion unavailable until the curated rule is verified.
+
+## 5. Recognition, Normalization, and Recommendation
+
+### 5.1 Research results and their limits
+
+The research branch contains P0–P5 reference pipelines for fixed-vocabulary matching, open-tag normalization, sibling-ingredient disambiguation, clutter gating, and constraint-aware ranking. The benchmark uses simulated recognition strings and a small research dataset that is separate from the 537-recipe SQLite database. Several reported metrics depend on the diagnostic setup or fixed values in the research code. They must be presented as **research diagnostics**, not real-photo detector recall, full application latency, or a guarantee of allergy safety.
+
+The useful design ideas are: normalize labels to canonical ingredient IDs, let users review uncertain candidates, apply hard constraints before ranking, and explain missing conditions. The exact model/provider is unresolved. The Wiki's Gemini-based diagram is one candidate from the research phase; the course-provided OpenAI API key is another possible project resource with a limited budget. No image model is established as the production implementation.
+
+### 5.2 Proposed recommendation order
+
+1. Start from the selected, curated recipe subset with reliable metadata.
+2. Apply known allergy restrictions. If metadata is missing, do not claim that the recipe is verified safe.
+3. Check required cooking tools and essential ingredients.
+4. Classify each candidate as cookable now, cookable after a clearly labeled approved adjustment, or requiring additional items/tools.
+5. Rank within a class using missing essentials, ingredient reuse, practical cooking time, and the user's chosen filters. Do not let a seasoning-only overlap make an infeasible main meal appear ready.
+6. Return an explanation with each card. A refresh action may show another eligible candidate but must retain the same hard constraints.
+
+The ordering of optional factors and the minimum acceptable candidate pool remain open design decisions. A rule such as “one matched core ingredient” alone is not enough to prove that a recipe can be cooked.
+
+### 5.3 Constrained recipe adjustments
+
+The source recipe remains immutable in the UI and data model. A proposed adjustment should be a separate record containing the original value, proposed value, reason, and provenance. The team discussed scaling a source recipe to one serving and replacing a missing ingredient with a similar, approved ingredient. Any AI suggestion must be checked against allergies, essential ingredients, available cooking tools, and food-safety-critical steps before being offered. The exact substitution list and the role of an external language model need a team decision; this feature is not yet implemented.
+
+## 6. Technology Decisions Under Consideration
+
+| Topic | Current state | Decision needed for Iteration 2 |
+| --- | --- | --- |
+| Backend framework | No integrated backend API in the repository | Compare FastAPI's API-first Python workflow with Django's integrated ORM/admin/auth workflow against the two proposed operations |
+| Recipe DBMS | SQLite schema/import prototype works locally | Keep SQLite for the first integrated prototype or migrate to PostgreSQL when concurrent server needs justify it |
+| ORM | Raw SQL/import script; no ORM models | Select SQLAlchemy or Django ORM after backend choice and map the existing schema |
+| Inventory persistence | Android in-memory state | Choose local persistence or server-backed state and define update/conflict behavior |
+| Image recognition | Mock analysis UI plus simulated-input research | Run real-photo feasibility measurements, then select an external vision API or detector and a manual-confirmation fallback |
+| Course servers | GPU access is limited and cannot directly serve external clients; CPU serving setup is pending | Decide whether CPU hosts the API and database, and whether GPU is needed for experiments or inference |
+
+These are decisions to evaluate, not technology commitments. The external API key must be stored on the server if used; it must not be included in the Android app.
+
+## 7. Iteration 1 Learnings and Iteration 2 Work
+
+Iteration 1 showed that a usable Android navigation/demo flow and a structured recipe import can be prepared independently. It also showed a gap between the research examples and real refrigerator recognition, and between raw recipe data and one-serving, tool-aware recommendations. The ingredient provider's image URL fields cannot supply recipe images. The team received TA feedback to make the app's single-person-household purpose measurable, compare registration convenience with accuracy, and keep meetings and schedule changes traceable.
+
+The next integration sequence should be:
+
+1. Agree on request/response/error contracts for image analysis and recipe recommendation.
+2. Choose a small curated recipe set and add tool, allergy, essential-ingredient, and one-serving information.
+3. Measure candidate recognition methods on real photographs, including packaging, overlap, poor lighting, and hard-to-see seasonings. Consider a persistent seasoning checklist or manual confirmation for items photographs cannot reliably show.
+4. Connect Android confirmation to persistent inventory and a real recommendation endpoint.
+5. Add explicit empty/error states and evaluate whether a recommended meal is actually cookable with the user's ingredients and tools.
+6. Introduce refresh, approved substitutions, and optional “one additional ingredient unlocks…” suggestions only after the baseline recommendation constraints are reliable.
+
+Detailed test cases and measured results belong in separate testing documentation. This section records design consequences and the implementation order.
+
+## References and Repository Evidence
+
+- Team-owned refined proposal document (`Final-Proposal-eng.docx`, provided separately).
+- [Recipe Database Wiki](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Recipe-Database), including public data-source links and current row counts.
+- [Earlier research design notes](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Vision-to-Recipe-Research-Design) and [research comparison](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Pipeline-Candidate-Comparative-Evaluation); interpret reported metrics within the simulated diagnostic setup.
+- Code branch tips at the time of this draft: Android `ae22ec7`, recipe DB `0405ffc`, research `4ea64e3`.
+- [Iteration 1 status](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/iterations/iteration-1-status.md), [decision log](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/decisions.md), and [October 7 follow-up](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/meetings/2026-10-07-ta-and-iteration-2.md), merged in [documentation PR #1](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/1).
+
+The schedule's P6 and P10 completion labels should be interpreted within the Iteration 1 scope: the code evidence supports a local recipe database and mock Android flow, not a deployed API or end-to-end photo-to-recipe integration. The [status record](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/iterations/iteration-1-status.md) lists that integration as next work. Detailed test cases and measured results belong in separate Testing Documentation, as required by the course guidelines.

@@ -1,8 +1,12 @@
 ### My Little Chef Wiki
 
 * [[Home]]
+* [[Requirements-and-Specifications]]
+* [[Requirements-and-Specifications-ko]]
 * [[Design-Documentation]]
+* [[Design-Documentation-ko]]
 * [[Pipeline-Candidate-Comparative-Evaluation]]
+* [[Vision-to-Recipe-Research-Design]]
 * [[Recipe-Database]]
 * [[Project-Management]]
 
