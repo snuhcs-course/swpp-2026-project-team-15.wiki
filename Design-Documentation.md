@@ -1,5 +1,7 @@
 # Design Documentation
 
+> **Implementation note (2026-10-09):** The pipeline and ADRs below describe research candidates and target architecture. The Android prototype still uses mock data; the server flow has not been integrated. Benchmark scores in this Wiki come from simulated inputs and should not be interpreted as real-photo recognition results.
+
 > **Team**: 15 (My Little Chef)  
 > **Topic**: Vision-to-Recipe Pipeline Architecture & Technical Decisions
 

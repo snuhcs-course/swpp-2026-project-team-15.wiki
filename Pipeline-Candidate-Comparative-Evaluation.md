@@ -1,5 +1,7 @@
 # [Technical Feasibility] Vision-to-Recipe Pipeline Comparative Evaluation & Architectural Exploration
 
+> **Evidence note (2026-10-09):** The repository benchmark uses simulated ingredient mentions and selected test cases. Its reported scores compare prototype logic on that suite; they are not measured accuracy on real fridge photographs, real VLM output, or a deployed Android-to-server pipeline. Model and deployment choices remain subject to real-image evaluation.
+
 > **Project**: My Little Chef (SNU SWPP Fall 2026, Team 15)  
 > **Author**: Research R&D (Technical Feasibility & Prototyping)  
 > **Milestone**: Iteration 1 (Planning & Prototyping)  

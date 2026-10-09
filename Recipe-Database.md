@@ -126,7 +126,7 @@ The importer uses Python's standard library. It checks CSV headers, positive int
 - Recipe servings and ingredient quantities in the current entity CSVs reflect the source data so they need to be converted for one-person serving.
 - Ingredient synonyms and source typos have not been fully normalized.
 - Cooking-tool and allergen tables have no data yet.
-- The data provider confirmed that the source step-image URLs are inaccessible; step images need another source.
+- The data provider confirmed that the source recipe and step image URL fields are unused. Images for selected recipes need another source.
 - SQLAlchemy models, Alembic migrations, and recipe APIs are outside this DB implementation.
 
 ## Related commits
