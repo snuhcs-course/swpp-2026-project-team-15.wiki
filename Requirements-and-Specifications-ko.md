@@ -1,11 +1,8 @@
-# My Little Chef — 요구사항 및 명세서 (한국어 검토본)
+# My Little Chef — 요구사항 및 명세서 (kor)
 
 **Team 15 · Iteration 1 · 2026-10-09 · v0.3**
 
-**언어:** [[English|Requirements-and-Specifications]] · [[한국어|Requirements-and-Specifications-ko]]
-
-**문서 목적:** 팀원이 제품의 목표와 사용 흐름을 이해하고 영어 제출본을 검토하기 위한 초안. 과제 제출본은 영어로 Wiki에 게시하고 PDF로 제출해야 한다.
-**현재 상태:** 기능 요구사항은 프로젝트 종료 시 달성할 목표를 설명한다. 아래의 Iteration 1 구현 현황과 혼동하지 않는다.
+**언어:** [[English|Requirements-and-Specifications]]
 
 ## 1. 개정 이력
 
