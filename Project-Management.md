@@ -8,9 +8,9 @@ Iteration 1 closes on 2026-10-09. Hyeokjun Kweon is the Iteration 1 PM; the sche
 
 ## Operational documents
 
-- [Iteration 1 status and evidence](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/codex/iter1-docs-handoff/docs/iterations/iteration-1-status.md)
-- [Dated meeting log](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/codex/iter1-docs-handoff/docs/meetings/README.md)
-- [Decision log and open choices](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/codex/iter1-docs-handoff/docs/decisions.md)
-- [PM handoff checklist](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/codex/iter1-docs-handoff/docs/pm-handoff.md)
+- [Iteration 1 status and evidence](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/iterations/iteration-1-status.md)
+- [Dated meeting log](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/meetings/README.md)
+- [Decision log and open choices](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/decisions.md)
+- [PM handoff checklist](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/pm-handoff.md)
 
-After the documentation PR is merged, replace these branch links with `main` links. For technical detail, see [[Design-Documentation]], [[Pipeline-Candidate-Comparative-Evaluation]], and [[Recipe-Database]]. The research benchmark is a limited simulation and should not be cited as measured real-photo recognition quality.
+For technical detail, see [[Design-Documentation]], [[Pipeline-Candidate-Comparative-Evaluation]], and [[Recipe-Database]]. The research benchmark is a limited simulation and should not be cited as measured real-photo recognition quality.
