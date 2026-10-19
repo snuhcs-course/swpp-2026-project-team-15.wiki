@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img">
+<title>Profile, recommendation and saved recipes</title>
+<rect width="1280" height="760" fill="white"/>
+<style>text{font-family:Arial,sans-serif;fill:#18221d}.header{font-size:27px;font-weight:bold}.title{font-size:20px;font-weight:bold}.body{font-size:17px}.note{font-size:17px;fill:#39483e}</style>
+<text x="22" y="38" class="header">Profile, recommendation and saved recipes</text>
+<text x="22" y="65" class="note">Observed Iteration 2 candidate 236a605; schematic, not a usability test or pixel-accurate UI.</text>
+<rect x="20" y="90" width="280" height="490" rx="14" fill="#fbfcfb" stroke="#65786a" stroke-width="2"/>
+<rect x="32" y="104" width="256" height="44" fill="#e9f0ea"/>
+<text x="42" y="132" class="title">P — Profile / onboarding</text>
+<text x="40" y="176" class="body">Nickname input</text>
+<text x="40" y="209" class="body">Cooking-tool selections</text>
+<text x="40" y="242" class="body">Allergy selections</text>
+<text x="40" y="275" class="body">Save/edit retains</text>
+<text x="40" y="299" class="body">selections. Filtering does</text>
+<text x="40" y="323" class="body">not yet use these</text>
+<text x="40" y="347" class="body">constraints.</text>
+<rect x="38" y="450" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="47" y="472" class="body">Next / save → F</text>
+<rect x="38" y="489" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="47" y="511" class="body">Back / edit → P</text>
+<rect x="340" y="90" width="280" height="490" rx="14" fill="#fbfcfb" stroke="#65786a" stroke-width="2"/>
+<rect x="352" y="104" width="256" height="44" fill="#e9f0ea"/>
+<text x="362" y="132" class="title">L — Recipe results</text>
+<text x="360" y="176" class="body">Loading / empty / error</text>
+<text x="360" y="200" class="body">states</text>
+<text x="360" y="233" class="body">Unknown-name disclosure</text>
+<text x="360" y="266" class="body">Sort menu; favorite action</text>
+<text x="360" y="299" class="body">Refresh can return the same</text>
+<text x="360" y="323" class="body">eligible recipe.</text>
+<rect x="358" y="450" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="367" y="472" class="body">Open recipe → D</text>
+<rect x="358" y="489" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="367" y="511" class="body">Retry / refresh → L</text>
+<rect x="358" y="528" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="367" y="550" class="body">Saved recipes → S</text>
+<rect x="660" y="90" width="280" height="490" rx="14" fill="#fbfcfb" stroke="#65786a" stroke-width="2"/>
+<rect x="672" y="104" width="256" height="44" fill="#e9f0ea"/>
+<text x="682" y="132" class="title">D — Recipe details</text>
+<text x="680" y="176" class="body">Original recipe / AI</text>
+<text x="680" y="200" class="body">outcome</text>
+<text x="680" y="233" class="body">Ingredients, quantities,</text>
+<text x="680" y="257" class="body">servings, steps and tips</text>
+<text x="680" y="290" class="body">AI: revised / refused /</text>
+<text x="680" y="314" class="body">failed / not attempted</text>
+<text x="680" y="347" class="body">Original stays available.</text>
+<rect x="678" y="450" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="687" y="472" class="body">Original / AI toggle</text>
+<rect x="678" y="489" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="687" y="511" class="body">Back → L</text>
+<rect x="980" y="90" width="280" height="490" rx="14" fill="#fbfcfb" stroke="#65786a" stroke-width="2"/>
+<rect x="992" y="104" width="256" height="44" fill="#e9f0ea"/>
+<text x="1002" y="132" class="title">S — Favorites</text>
+<text x="1000" y="176" class="body">Saved source recipe IDs</text>
+<text x="1000" y="209" class="body">Original details restored</text>
+<text x="1000" y="233" class="body">from the server</text>
+<text x="1000" y="266" class="body">Empty list or retrieval</text>
+<text x="1000" y="290" class="body">failure shown explicitly</text>
+<text x="1000" y="323" class="body">No AI call to restore</text>
+<text x="1000" y="347" class="body">originals.</text>
+<rect x="998" y="450" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="1007" y="472" class="body">Open original → D</text>
+<rect x="998" y="489" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="1007" y="511" class="body">Unsave recipe</text>
+<rect x="998" y="528" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="1007" y="550" class="body">Back → L</text>
+<text x="24" y="620" class="note">Onboarding uses successive nickname/tool/allergy pages; P groups their controls for this schematic.</text>
+<text x="24" y="645" class="note">No new validation rule is implied: nickname validation is not established by the current UI. See product acceptance criteria.</text>
+<text x="24" y="670" class="note">Tool/allergy suitability and authoritative one-serving conversion remain unimplemented; original and suggested content stay</text>
+<text x="24" y="695" class="note">distinct.</text>
+</svg>

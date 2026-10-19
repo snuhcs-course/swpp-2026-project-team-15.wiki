@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img">
+<title>Ingredient entry and confirmation</title>
+<rect width="1280" height="760" fill="white"/>
+<style>text{font-family:Arial,sans-serif;fill:#18221d}.header{font-size:27px;font-weight:bold}.title{font-size:20px;font-weight:bold}.body{font-size:17px}.note{font-size:17px;fill:#39483e}</style>
+<text x="22" y="38" class="header">Ingredient entry and confirmation</text>
+<text x="22" y="65" class="note">Observed Iteration 2 candidate 236a605; schematic, not a usability test or pixel-accurate UI.</text>
+<rect x="20" y="90" width="280" height="490" rx="14" fill="#fbfcfb" stroke="#65786a" stroke-width="2"/>
+<rect x="32" y="104" width="256" height="44" fill="#e9f0ea"/>
+<text x="42" y="132" class="title">F — Refrigerator</text>
+<text x="40" y="176" class="body">Confirmed ingredients</text>
+<text x="40" y="209" class="body">Select/remove an item</text>
+<text x="40" y="242" class="body">Changes persist locally</text>
+<text x="40" y="275" class="body">Bottom tabs: fridge,</text>
+<text x="40" y="299" class="body">recipes, profile</text>
+<rect x="38" y="450" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="47" y="472" class="body">Add photo → C</text>
+<rect x="38" y="489" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="47" y="511" class="body">Recipes → L</text>
+<rect x="38" y="528" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="47" y="550" class="body">Profile → P</text>
+<rect x="340" y="90" width="280" height="490" rx="14" fill="#fbfcfb" stroke="#65786a" stroke-width="2"/>
+<rect x="352" y="104" width="256" height="44" fill="#e9f0ea"/>
+<text x="362" y="132" class="title">C — Camera / gallery</text>
+<text x="360" y="176" class="body">Camera preview / gallery</text>
+<text x="360" y="200" class="body">picker</text>
+<text x="360" y="233" class="body">Capture or select image</text>
+<text x="360" y="266" class="body">Permission denial: allow</text>
+<text x="360" y="290" class="body">access or use manual entry</text>
+<rect x="358" y="450" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="367" y="472" class="body">Submit → R</text>
+<rect x="358" y="489" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="367" y="511" class="body">Manual entry → M</text>
+<rect x="358" y="528" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="367" y="550" class="body">Back → F</text>
+<rect x="660" y="90" width="280" height="490" rx="14" fill="#fbfcfb" stroke="#65786a" stroke-width="2"/>
+<rect x="672" y="104" width="256" height="44" fill="#e9f0ea"/>
+<text x="682" y="132" class="title">R — Candidate review</text>
+<text x="680" y="176" class="body">Editable ingredient rows</text>
+<text x="680" y="209" class="body">Add / remove candidates</text>
+<text x="680" y="242" class="body">Analysis failure or empty</text>
+<text x="680" y="266" class="body">result: retry / manual</text>
+<text x="680" y="290" class="body">entry</text>
+<text x="680" y="323" class="body">Nothing is saved until</text>
+<text x="680" y="347" class="body">confirmation</text>
+<rect x="678" y="450" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="687" y="472" class="body">Confirm / save → F</text>
+<rect x="678" y="489" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="687" y="511" class="body">Retry → C</text>
+<rect x="678" y="528" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="687" y="550" class="body">Manual entry → M</text>
+<rect x="980" y="90" width="280" height="490" rx="14" fill="#fbfcfb" stroke="#65786a" stroke-width="2"/>
+<rect x="992" y="104" width="256" height="44" fill="#e9f0ea"/>
+<text x="1002" y="132" class="title">M — Manual entry</text>
+<text x="1000" y="176" class="body">Ingredient name fields</text>
+<text x="1000" y="209" class="body">Add / remove rows</text>
+<text x="1000" y="242" class="body">Names are normalized and</text>
+<text x="1000" y="266" class="body">deduplicated on save</text>
+<text x="1000" y="299" class="body">Unknown catalog names</text>
+<text x="1000" y="323" class="body">remain visible in inventory</text>
+<rect x="998" y="450" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="1007" y="472" class="body">Save → F</text>
+<rect x="998" y="489" width="244" height="32" rx="5" fill="#e1ebe3" stroke="#718678"/>
+<text x="1007" y="511" class="body">Back → F</text>
+<text x="24" y="620" class="note">Arrows in buttons identify the destination screen. P/L/D/S continue in the recipe/profile sketch.</text>
+<text x="24" y="645" class="note">Upload rejects non-image or empty input; analysis failures are shown rather than saved as confirmed ingredients.</text>
+<text x="24" y="670" class="note">The name-to-ID mapping happens before recipe requests; unknown names are disclosed instead of assigned invented IDs.</text>
+</svg>
