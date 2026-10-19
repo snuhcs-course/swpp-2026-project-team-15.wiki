@@ -10,7 +10,7 @@
 
 ## 1. Scope and execution
 
-Source `236a6055e87f472056b6976ff2fdf987a03431b2` is the open [main-target integration PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/11), not merged main. Original client88d3380/backend1edadc0 and recipe89fc8ba commits remain ancestors. Existing contributor tests and protected specification references retain their original hashes.
+This page records the Iteration 2 test methods, measured integration results and limitations for the Android app and server. Results refer to the verified feature-branch candidate, not merged main.
 
 ### Plan and methods
 
@@ -83,3 +83,7 @@ The first earlier fresh clone999c79a failed because the launcher omitted explici
 Existing Starlette/httpx deprecation and SQLite ResourceWarnings remain visible (40 warnings in the final fresh server run; count varies with fixture finalization). Android's DataStore dependency emits a JVM Unsafe warning. These are not hidden as clean-warning results.
 
 No external AI calls were made in final mock/fresh/CI verification. Recorded earlier free-quota live checks are smoke evidence, not semantic or food-safety validation. Mock vision replays a response chosen by image hash; mock revision is an explicit canned refusal. Allergen/tool metadata, authoritative one-serving conversion and source URLs remain incomplete. Formal frozen AI evaluation, independent UAT and alpha/beta results are not established by these checks.
+
+## Source and reproducibility reference
+
+Source `236a6055e87f472056b6976ff2fdf987a03431b2` is the open [main-target integration PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/11), not merged main. Original client88d3380/backend1edadc0 and recipe89fc8ba commits remain ancestors. Existing contributor tests and protected specification references retain their original hashes.

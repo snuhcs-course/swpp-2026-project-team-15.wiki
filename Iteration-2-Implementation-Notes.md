@@ -1,6 +1,8 @@
 # Iteration 2 — Implemented Integration Notes
 
-**Verified source:** `236a6055e87f472056b6976ff2fdf987a03431b2` · 2026-10-20. [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/11) is open against main; [server and Android CI passed](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/39295503207). This is a feature-branch implementation record, not a merged-main or completed-course-submission claim. The same source is on iteration-2-demo.
+**Iteration 2 · Integrated app/server candidate · 2026-10-20**
+
+This page explains the connected user flow, API behavior and current limits. The integration is available on the feature/demo branch; it has not yet been merged into main.
 
 ## Working flow
 
@@ -46,3 +48,7 @@ Tool/allergy filtering, authoritative one-serving conversion and source attribut
 ## Related documentation
 
 [[Design-Documentation-Iteration-2]] records the architecture and design decisions; [[Testing-Documentation]] records reproducible checks, results and limitations. [[Design-Documentation]] retains the Iteration 1 design.
+
+## Implementation and verification reference
+
+Source commit: `236a6055e87f472056b6976ff2fdf987a03431b2` on `iteration-2-demo` and [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/11). [Server and Android CI passed](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/39295503207). This reference identifies the inspected implementation; it does not define the page structure or establish completed course submission.

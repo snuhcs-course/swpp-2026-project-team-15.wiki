@@ -2,7 +2,7 @@
 
 **Team 15 · Iteration 2 implementation candidate · 2026-10-20 · version 0.4**
 
-Source: [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/11), commit `236a6055e87f472056b6976ff2fdf987a03431b2`. This feature branch is verified but not merged into main.
+This page describes the integrated Android/server design for Iteration 2. The implementation candidate is verified on its feature branch and is not yet merged into main.
 
 Previous iteration: [[Design-Documentation]] (Iteration 1, version 0.3). This page records the verified Iteration 2 branch separately.
 
@@ -67,3 +67,7 @@ Allergy/tool filtering, authoritative one-serving conversion and source URLs rem
 Android's Gradle root is android/. Both API clients use BuildConfig.SERVER_BASE_URL, configured with -PserverBaseUrl=https://your-api.example/ (trailing slash required), defaulting to USB localhost. Runtime API/filtering/revision code remains under server/. Feature exploration and benchmarks live in root research/; automatic assertions live under server/tests/, with an explicit non-collected live check in tests/manual. Existing research package names are retained for contributor compatibility. Root research supports future topic prototypes and comparison baselines; adopted features move into the product implementation with regression tests.
 
 Dependency definitions are centralized in server/pyproject.toml and uv.lock; the old partial requirements.txt was removed. scripts/package_server.py selects only48 committed runtime files, vision mock fixtures, dependency/config metadata and instructions, recording source/file hashes. It excludes tests, research, credentials and recipe data. Install the extracted server with uv sync --locked --no-dev and provide the matching imported DB separately. This artifact does not include Docker/nginx/cloud provisioning.
+
+## Implementation reference
+
+Source: [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/11), commit `236a6055e87f472056b6976ff2fdf987a03431b2`. This feature branch is verified but not merged into main.

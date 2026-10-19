@@ -1,6 +1,6 @@
 # My Little Chef — Design Documentation
 
-> **Iteration 2 update (2026-10-20):** See [[Design-Documentation-Iteration-2]] for the implemented integration at `236a605` (PR #11, not merged into main), and [[Testing-Documentation]] for measured verification. The Iteration 1 design below is preserved.
+> **Iteration 2 update (2026-10-20):** See [[Design-Documentation-Iteration-2]] for the implemented integration (PR #11, not merged into main), and [[Testing-Documentation]] for measured verification. The Iteration 1 design below is preserved.
 
 **Team 15 · Iteration 1 · 2026-10-09 · version 0.3**
 
