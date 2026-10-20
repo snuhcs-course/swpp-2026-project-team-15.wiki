@@ -1,9 +1,13 @@
 # My Little Chef — Requirements and Specifications
 
-**Team 15 · Iteration 1 · 2026-10-09 · version 0.3**
+**Team 15 · Iteration 2 · 2026-10-20 · version 0.5**
 
 **Languages:** [[English|Requirements-and-Specifications]] · [[한국어|Requirements-and-Specifications-ko]]
-**Scope:** The requirements below describe the intended product. The Iteration 1 implementation evidence is stated separately.
+
+The Korean companion reflects the same Iteration 2 checkpoint (version 0.5). Product commitments remain separate from the implementation-status table.
+**Scope:** The requirements below describe the intended product. Current Iteration2 implementation and remaining gaps are stated separately; original stories/AC remain unchanged.
+
+**Implementation checkpoint:** [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/11), feature commit236a605 targeting main a27bf0a, including original client88d3380 and recipe89fc8ba. Stories and acceptance criteria are unchanged.
 
 ## Document Revision History
 
@@ -12,10 +16,12 @@
 | 0.1 | 2026-09-30 | Initial requirements based on the proposal and early research: target users, ingredient registration, and recipe recommendations. |
 | 0.2 | 2026-10-07 | Updated the scope using the Iteration 1 prototype, recipe data, and TA feedback on one-person meals and practical constraints. |
 | 0.3 | 2026-10-09 | Refined six mandatory user stories, candidate features, and the UI flow. |
+| 0.4 | 2026-10-20 | Integrated behavior and requirement/verification gaps; preserved original stories/AC |
+| 0.5 | 2026-10-20 | Clarified publication status, current source and illustrated UI behavior; no story/AC changes |
 
 ## Project Abstract
 
-My Little Chef helps Korean students and other people living alone decide what they can cook with ingredients and tools they already have. A user photographs a refrigerator shelf or a group of groceries, reviews the proposed ingredient names, and saves the confirmed items to a digital refrigerator. The user also records available cooking tools and allergy restrictions. The application searches source-grounded recipes and distinguishes dishes that can be prepared now from dishes that require additional ingredients. It favors practical one-serving meals for small kitchens and explains why each recipe appears, including missing ingredients and required tools. Recipe details preserve the source instructions. Any proposed change to ingredients or serving size must be shown separately from the original recipe and must respect allergy and food-safety restrictions. The first prototype demonstrates the mobile flow with mock recognition and sample recipes. Later iterations must connect the Android client to a real recognition service and recipe database, prepare reliable one-serving amounts and tool mappings, and evaluate whether suggested meals are actually cookable. The product aims to reduce ingredient-entry effort and avoid recommendations that are impractical for a beginner cook living alone.
+My Little Chef helps Korean students and other people living alone choose meals using ingredients they have confirmed. Users photograph food, review and correct candidate names, and save the chosen items in a digital refrigerator. The current increment persists that inventory and the user profile, maps ingredient names to the server catalog, and presents filtered recipes with quantities, steps and missing ingredients. Users can sort results, save favorites and restore original recipe details after reopening the application. Any AI suggestion is clearly separated from the original, including explicit refusal or failure outcomes. The completed product is intended to support small kitchens, cooking tools, allergy restrictions and practical serving information. Those intentions are not all delivered: reliable tool/allergen metadata, authoritative one-serving conversion and original-source URLs remain gaps. Users must not interpret a successful AI response as verified cooking safety. This iteration concentrates on a reproducible client–server flow, transparent state handling and evidence-based integration testing rather than claiming complete recipe suitability.
 
 ## Customers and Use Context
 
@@ -23,7 +29,7 @@ The general audience is anyone who wants meal ideas from food already at home. T
 
 Two common occasions are: (1) deciding what to cook after opening the refrigerator, and (2) registering a few newly purchased ingredients without re-entering the entire inventory. The product should not require a perfect photograph or a complete inventory before the user can continue.
 
-## Competitive Landscape
+## Competitive Landscape — retained October9 comparison
 
 Samsung Food+ already describes photo-based ingredient scanning, a food list, recipe search using available ingredients, and AI recipe personalization. The Korean app Naenggo advertises photo or text ingredient input and AI recipe recommendations. My Little Chef therefore does **not** claim those individual features are new. Its intended focus is the combined decision: *Can a beginner living alone make this one-serving Korean meal now, with their confirmed ingredients, available cooking tools, and allergy restrictions?* The application should show the missing conditions and keep any adjustment separate from the source recipe. This is a proposed product direction, not a claim that these functions have already been implemented or that competitors cannot provide them.
 
@@ -134,8 +140,31 @@ flowchart LR
 | Recipe Detail | Read source, amounts, steps, missing items, adjustments | Back to results; clearly separate original and suggested content |
 | Favorites | Open or remove saved recipes | Recipe detail; show an empty-favorites state |
 
-## Iteration 1 Scope and Open Decisions
+### Current screen sketches
 
-The Android prototype demonstrates onboarding, profile editing, camera/manual input, a mock analysis result, a digital refrigerator, recipe cards/details, and favorites. The current analysis result and displayed recipes are preset data. A separate SQLite prototype imports 537 source recipes, 2,870 steps, and 5,933 recipe-ingredient rows; the cooking-tool and allergen link tables are still empty. A research branch compares normalization and ranking candidates using simulated ingredient mentions rather than real refrigerator photographs. These components are not yet integrated as a functioning recognition-to-recommendation backend.
+These wireframes describe observed controls and failure paths in candidate236a605. They do not change the acceptance criteria or claim a completed usability test. The team Figma remains the original design reference.
 
-Open choices for subsequent revisions include exact quantity tracking, the seasoning checklist, required tools for each curated recipe, verified one-serving quantity rules, permitted recipe adjustments, refresh ordering, and precise empty/error behavior. Any resolution should update the user stories and design document together.
+![Ingredient entry, confirmation and manual fallback](images/wireframes-ingredients-iter2.svg)
+
+![Profile, recipe detail and favorites](images/wireframes-recipes-iter2.svg)
+
+## Iteration 2 Scope and Requirement Status
+
+![Current UI flow and failure paths](images/flow-iter2.svg)
+
+The original stories above describe the completed product. They are not all delivered in Iteration2. No UAT stories are newly frozen by this revision.
+
+| Requirement | Current implementation | Remaining limitation / evidence |
+| --- | --- | --- |
+| US01 | Profile/tools/allergies persist through the existing DataStore repository | Tools/allergies do not yet affect filtering; suitability is explicitly unverified |
+| US02 | Photo candidates remain separate until confirmation; users can edit/remove/add; retry/manual input remain available | Automated network/render and manual live device evidence; not a recognition-accuracy claim |
+| US03 | Name persistence, normalization/deduplication and repository deletion | Repository/file-reopen tests cover state; a full UI deletion acceptance result is not claimed |
+| US04 | Canonical ID filtering, missing counts, sorting and explicit empty/error/partial states | No complete allergy/tool filtering; counts exclude seasonings while full absent list includes them |
+| US05 | Original quantities/servings/steps/tips and clearly separated suggestions | No authoritative one-serving conversion; new source data has no URL field, so original-source attribution URL remains a gap |
+| US06 | Favorite IDs persist, originals restore without AI and sort modes work | No guarantee of a different eligible recipe on refresh; prior AI suggestions are not persisted |
+| Candidate adjustment | AI can suggest or refuse changes; original always retained | Structural output validity is not semantic/food-safety verification |
+| NFR01/03 | Unverified suitability is disclosed; originals and suggestions separated | Reliable allergen metadata and source URLs still unavailable |
+| NFR02/04/05 | User confirmation, server-only credentials, separate states | Client cancellation cannot cancel an already running synchronous provider request |
+| NFR06 | Explicit request timeout budget and recorded device/provider runs | No general numerical latency target or population-level usability claim yet |
+
+Test mapping and results are on [[Testing-Documentation]]. Deployment architecture is described on [[Design-Documentation]]. The status table records this increment rather than changing the product commitments above.

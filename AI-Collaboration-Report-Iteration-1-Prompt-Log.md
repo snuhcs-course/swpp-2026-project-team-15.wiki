@@ -1,10 +1,12 @@
 # Iteration 1 Prompt Log — Contributor Wording
 
-The sections below preserve the contributors' supplied prompt wording. The date on Jaehyuk's prompt was confirmed by him to the PM.
+The sections below preserve the contributors' supplied prompt wording. The date on Jaehyuk's prompt was confirmed by him to the PM. These are the available contributor records; completeness across all sessions has not been verified. “Full-log” below is the contributor's original section label, not an independently verified completeness claim.
+
+[[Team report|AI-Collaboration-Report-Iteration-1]] · [[Individual contribution records|AI-Collaboration-Report-Iteration-1-Individual-Records]]
 
 ## Soohyun An
 
-## 2. Prompt History
+### Supplied prompt history
 
 [Soohyun, 10-03] Convert a table in ER_diagram_csv_basis.md into an ER diagram.
 
@@ -26,7 +28,7 @@ The sections below preserve the contributors' supplied prompt wording. The date 
 
 [Soohyu, 10-09] Draw an ER diagram based on the current schema.
 
-### 2-1. Full-log
+### Supplied full-log section
 
 [Soohyun, 10-03] ER_diagram_csv_basis.md 파일의 표를 바탕으로 ER diagram으로 전환해.
 
@@ -85,7 +87,7 @@ server/db/ 아래 스크립트부터 작성해 봐야할듯. csv 입력을 받�
 
 ## Ahyoon Choi
 
-## 2. Prompt History
+### Supplied prompt history
 
 [Ahyoon, 10-4] "안드로이드 스튜디오로 작동하는 클라 앱 프로그램 프론트엔드 작업 할 거야. 피그마로 UI 작업은 끝났어. 일단 하나의 화면을 안드로이드 스튜디오에서 어떻게 정의하는지 알려줘."
 
@@ -103,22 +105,38 @@ server/db/ 아래 스크립트부터 작성해 봐야할듯. csv 입력을 받�
 
 ## Hyeokjun Kweon
 
-## 2. 실제 프롬프트 발췌
+### 실제 프롬프트 발췌
 
 아래 인용은 문장 자체를 고치지 않은 발췌다. 대화 내 개별 전송 날짜는 별도로 확인되지 않아 임의의 날짜를 붙이지 않았다.
 
 > 내 생각에 너랑 내가 좀 더 git 리포지토리에 문서나 위키같은 거를 좀 수정 보완하고 그 다음에 저런 문서를 작성해야 할 거 같음. 일단 팀원들간의 회의 기록 같은 것도 업로드를 좀 해야 하고, 그 외에도 좀 이후에 다른 PM도 관리하기 위해 세팅해둬야 할 거 같아서 이 부분부터 진행하고, 그 뒤에 문서들을 완성해보자
-
+>
 > 제안 부분 없애고, 미확정 부분은 여러 가지를 고려하고 있다, 이런 식으로 표현하면 될 거 같아.
-
+>
 > 다음 md 내용을 시각화해서 mermaid로 표현해줘
 
 이 마지막 문장은 PM이 10월 9일 사용한 프롬프트 문구로 제공했다.
 
 ## Jaehyuk Choi
 
-## 2. 실제 프롬프트 기록
+### 실제 프롬프트 기록
 
 재혁이 10월 2일 사용한 프롬프트 문구:
 
 > P0부터 P4까지 파이프라인 비교를 코드를 통해 제작해보았는데, 이를 바탕으로 최종적으로 선택한 파이프라인들을 토대로 P5를 구성해줘.
+
+## Additional quoted input from the supplied records
+
+The following wording also appears in the individual reports. Exact send dates and complete surrounding messages were not supplied. Ellipses and quoted fragments remain as provided; these are not reconstructed full prompts.
+
+### Ahyoon Choi — quoted fragments
+
+> 냉장고 카드가 재료 수에 따라 세로로 길어져야 한다
+>
+> …'특정 부분만 색이 다른 텍스트'가 파라미터로 들어가서 반영될 수 있게 해줘
+>
+> 진짜 그게 최선?
+
+### Hyeokjun Kweon — before revision
+
+> 백엔드를 둘 중에 어떤 걸로 하는게 좋을까? 그리고 냉장고 재고도 서버나 기기에 두는 것에 대해서 너가 한 번 판단을 해서 장단을 알려주면 내가 선택을 해볼게.

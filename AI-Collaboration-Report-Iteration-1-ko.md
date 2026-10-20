@@ -1,11 +1,13 @@
 # AI 협업 보고서 — Iteration 1 (2026-09-23~2026-10-09)
 
+**언어:** [[English|AI-Collaboration-Report-Iteration-1]] · [[한국어|AI-Collaboration-Report-Iteration-1-ko]]
+
 **작성:** 권혁준(PM) · **참여:** 안수현, 최아윤, 최재혁  
 **도구:** Codex(수현: GPT-6.1 Sol; 혁준·재혁: 모델 버전 미기록), Claude 채팅(아윤: Sonnet 5.5).
 
 ## 1. AI를 사용한 곳
 
-수현은 레시피 ER 모델, CSV 정리, [SQL 스키마](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/db/schema.sql#L1), [CSV 입력 스크립트](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/db/import_recipes.py#L3)에 Codex를 사용했다. 아윤은 Claude가 만든 Android 내비게이션·온보딩·냉장고·재료 입력 흐름의 초안을 가져와 수정했다([AppNavHost](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/MyLittleChef/app/src/main/java/com/example/mylittlechef/navigation/AppNavHost.kt#L1), [CaptureScreen](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/MyLittleChef/app/src/main/java/com/example/mylittlechef/ui/fridge/add/CaptureScreen.kt#L1)). 혁준은 PM 인수인계·TA 발표 초안·Mermaid 도표에 Codex를 사용했다. 재혁은 P0~P5 연구에 Codex를 사용했지만, 연구 코드에서 AI가 작성한 줄은 특정되지 않았다. 작업 담당자, 추가 일정표 Task, 완료 범위는 팀이 직접 결정했다.
+수현은 레시피 ER 모델, CSV 정리, [SQL 스키마](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/a27bf0a4d0d0d4868429830f53959566f547234a/server/db/schema.sql#L1), [CSV 입력 스크립트](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/a27bf0a4d0d0d4868429830f53959566f547234a/server/db/import_recipes.py#L3)에 Codex를 사용했다. 아윤은 Claude가 만든 Android 내비게이션·온보딩·냉장고·재료 입력 흐름의 초안을 가져와 수정했다([AppNavHost](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/a27bf0a4d0d0d4868429830f53959566f547234a/android/MyLittleChef/app/src/main/java/com/example/mylittlechef/navigation/AppNavHost.kt#L1), [CaptureScreen](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/a27bf0a4d0d0d4868429830f53959566f547234a/android/MyLittleChef/app/src/main/java/com/example/mylittlechef/ui/fridge/add/CaptureScreen.kt#L1)). 혁준은 PM 인수인계·TA 발표 초안·Mermaid 도표에 Codex를 사용했다. 재혁은 P0~P5 연구에 Codex를 사용했지만, 연구 코드에서 AI가 작성한 줄은 특정되지 않았다. 작업 담당자, 추가 일정표 Task, 완료 범위는 팀이 직접 결정했다.
 
 ## 2. 실제 프롬프트 기록
 
@@ -15,7 +17,7 @@
 - 혁준(10월 9일, PM이 제공한 문구): “다음 md 내용을 시각화해서 mermaid로 표현해줘”
 - 재혁(10월 2일): “P0부터 P4까지 파이프라인 비교를 코드를 통해 제작해보았는데, 이를 바탕으로 최종적으로 선택한 파이프라인들을 토대로 P5를 구성해줘.”
 
-[Wiki 전체 프롬프트 로그](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/AI-Collaboration-Report-Iteration-1-Prompt-Log)와 [개인별 기록](https://github.com/snuhcs-course/swpp-2026-project-team-15/tree/main/docs/ai-collaboration/iteration-1)에 맥락을 남겼다.
+[Wiki 기여자 프롬프트 기록](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/AI-Collaboration-Report-Iteration-1-Prompt-Log)와 [개인별 기록](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/AI-Collaboration-Report-Iteration-1-Individual-Records)에 맥락을 남겼다.
 
 ## 3. AI가 잘한 점
 
@@ -31,6 +33,6 @@ AI가 `[불고기양념] 간장` 같은 조리 묶음 접두어를 재료 이름
 
 ## 6. 사람이 직접 수정한 것과 이유
 
-수현은 AI 초안에서 빠진 Wiki 개요를 직접 작성했다. 아윤은 [AppText 태그 형식](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/MyLittleChef/app/src/main/java/com/example/mylittlechef/ui/components/AppText.kt#L1)을 다시 설계하고 레시피 화면·ViewModel을 직접 작성했으며 Figma 값을 바로잡았다. 혁준은 최종 발표 문구와 팀 결정사항을 확인했다. 코드 주석은 확인된 AI 초안의 출처를 표시한다. 연구 코드는 AI 작성 줄을 특정할 근거가 없어 줄 단위 attribution을 하지 않았다. 이 작업에는 프로젝트 맥락과 사람의 판단이 필요했다.
+수현은 AI 초안에서 빠진 Wiki 개요를 직접 작성했다. 아윤은 [AppText 태그 형식](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/a27bf0a4d0d0d4868429830f53959566f547234a/android/MyLittleChef/app/src/main/java/com/example/mylittlechef/ui/components/AppText.kt#L1)을 다시 설계하고 레시피 화면·ViewModel을 직접 작성했으며 Figma 값을 바로잡았다. 혁준은 최종 발표 문구와 팀 결정사항을 확인했다. 코드 주석은 확인된 AI 초안의 출처를 표시한다. 연구 코드는 AI 작성 줄을 특정할 근거가 없어 줄 단위 attribution을 하지 않았다. 이 작업에는 프로젝트 맥락과 사람의 판단이 필요했다.
 
 **다음 Iteration:** 원본 데이터, 실사진 결과, 팀 결정, AI 초안을 구분해 기록한다.

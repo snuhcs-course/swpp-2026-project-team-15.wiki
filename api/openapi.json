@@ -1,0 +1,1232 @@
+{
+  "components": {
+    "schemas": {
+      "AnalyzeResponse": {
+        "description": "Unconfirmed candidates: the user must review them before they enter the fridge.",
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/IngredientCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "candidates"
+        ],
+        "title": "AnalyzeResponse",
+        "type": "object"
+      },
+      "Body_analyze_photo": {
+        "properties": {
+          "image": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Fridge or pantry photo, sent unchanged",
+            "title": "Image",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "title": "Body_analyze_photo",
+        "type": "object"
+      },
+      "CatalogIngredient": {
+        "properties": {
+          "ingredient_id": {
+            "title": "Ingredient Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ingredient_id",
+          "name"
+        ],
+        "title": "CatalogIngredient",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "FilteringCounts": {
+        "properties": {
+          "main_matched_count": {
+            "title": "Main Matched Count",
+            "type": "integer"
+          },
+          "matched_count": {
+            "title": "Matched Count",
+            "type": "integer"
+          },
+          "missing_count": {
+            "title": "Missing Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "matched_count",
+          "missing_count",
+          "main_matched_count"
+        ],
+        "title": "FilteringCounts",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "IngredientCandidate": {
+        "properties": {
+          "confidence": {
+            "description": "Highest model confidence among merged items, 0-1",
+            "title": "Confidence",
+            "type": "number"
+          },
+          "name": {
+            "description": "Generic ingredient name used for recipe matching",
+            "title": "Name",
+            "type": "string"
+          },
+          "raw_texts": {
+            "description": "Labels or descriptions seen in the photo",
+            "items": {
+              "type": "string"
+            },
+            "title": "Raw Texts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "raw_texts",
+          "confidence"
+        ],
+        "title": "IngredientCandidate",
+        "type": "object"
+      },
+      "IngredientCatalog": {
+        "properties": {
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogIngredient"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "ingredients"
+        ],
+        "title": "IngredientCatalog",
+        "type": "object"
+      },
+      "ModelResult": {
+        "description": "Typed representation of the existing parsed model result, without semantic repair.",
+        "properties": {
+          "can_revise": {
+            "title": "Can Revise",
+            "type": "boolean"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/RevisionChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "revised_recipe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RevisedRecipe"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "can_revise",
+          "reason",
+          "changes",
+          "revised_recipe"
+        ],
+        "title": "ModelResult",
+        "type": "object"
+      },
+      "RecipeRecommendation": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "ingredients": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "missing": {
+            "description": "Ingredients beyond the fridge and staples",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "servings": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Servings"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "time_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Minutes"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "time_minutes",
+          "servings",
+          "ingredients",
+          "steps",
+          "missing"
+        ],
+        "title": "RecipeRecommendation",
+        "type": "object"
+      },
+      "RecipeRevision": {
+        "description": "An attempted judgment/error or an explicit reason for not attempting.",
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RevisionError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "not_attempted_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "outside_revision_limit",
+                  "shared_failure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Attempted Reason"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "revised",
+              "refused",
+              "failed",
+              "not_attempted"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "RecipeRevision",
+        "type": "object"
+      },
+      "RecommendRequest": {
+        "properties": {
+          "ingredients": {
+            "description": "Confirmed ingredient names from the fridge",
+            "examples": [
+              [
+                "달걀",
+                "대파",
+                "밥"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Maximum number of recipes",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "max_missing": {
+            "default": 3,
+            "description": "Most ingredients a recipe may lack (staples aside)",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Max Missing",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ingredients"
+        ],
+        "title": "RecommendRequest",
+        "type": "object"
+      },
+      "RecommendResponse": {
+        "properties": {
+          "recipes": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeRecommendation"
+            },
+            "title": "Recipes",
+            "type": "array"
+          },
+          "staples_assumed": {
+            "description": "Seasonings assumed to be at home",
+            "items": {
+              "type": "string"
+            },
+            "title": "Staples Assumed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "staples_assumed",
+          "recipes"
+        ],
+        "title": "RecommendResponse",
+        "type": "object"
+      },
+      "RecommendationEntry": {
+        "properties": {
+          "filtering": {
+            "$ref": "#/components/schemas/FilteringCounts"
+          },
+          "original": {
+            "$ref": "#/components/schemas/SourceRecipe"
+          },
+          "recipe_id": {
+            "title": "Recipe Id",
+            "type": "integer"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/RecipeRevision"
+          }
+        },
+        "required": [
+          "recipe_id",
+          "original",
+          "filtering",
+          "revision"
+        ],
+        "title": "RecommendationEntry",
+        "type": "object"
+      },
+      "RecommendationsRequest": {
+        "description": "Explicit registered inventory; revision_limit bounds attempts, not returned recipes.",
+        "properties": {
+          "ingredient_ids": {
+            "items": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "title": "Ingredient Ids",
+            "type": "array"
+          },
+          "revision_limit": {
+            "default": 3,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Revision Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ingredient_ids"
+        ],
+        "title": "RecommendationsRequest",
+        "type": "object"
+      },
+      "RecommendationsResponse": {
+        "description": "Full filtered catalog; array order is not a client display-sort contract.",
+        "properties": {
+          "assumed_ingredient_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Assumed Ingredient Ids",
+            "type": "array"
+          },
+          "recipes": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendationEntry"
+            },
+            "title": "Recipes",
+            "type": "array"
+          },
+          "revision_summary": {
+            "$ref": "#/components/schemas/RevisionSummary"
+          }
+        },
+        "required": [
+          "recipes",
+          "revision_summary",
+          "assumed_ingredient_ids"
+        ],
+        "title": "RecommendationsResponse",
+        "type": "object"
+      },
+      "RevisedIngredient": {
+        "properties": {
+          "ingredient_id": {
+            "title": "Ingredient Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity Text"
+          }
+        },
+        "required": [
+          "ingredient_id",
+          "name",
+          "quantity_text"
+        ],
+        "title": "RevisedIngredient",
+        "type": "object"
+      },
+      "RevisedRecipe": {
+        "properties": {
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/RevisedIngredient"
+            },
+            "minItems": 1,
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "servings": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Servings"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RevisedStep"
+            },
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "servings",
+          "ingredients",
+          "steps"
+        ],
+        "title": "RevisedRecipe",
+        "type": "object"
+      },
+      "RevisedStep": {
+        "properties": {
+          "instruction": {
+            "title": "Instruction",
+            "type": "string"
+          },
+          "step_number": {
+            "title": "Step Number",
+            "type": "integer"
+          },
+          "tip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tip"
+          }
+        },
+        "required": [
+          "step_number",
+          "instruction",
+          "tip"
+        ],
+        "title": "RevisedStep",
+        "type": "object"
+      },
+      "RevisionChange": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "omission",
+              "substitution",
+              "quantity",
+              "servings",
+              "step"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_ingredient_row_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Source Ingredient Row Ids",
+            "type": "array"
+          },
+          "source_step_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Source Step Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "reason",
+          "source_ingredient_row_ids",
+          "source_step_ids"
+        ],
+        "title": "RevisionChange",
+        "type": "object"
+      },
+      "RevisionError": {
+        "properties": {
+          "code": {
+            "enum": [
+              "authentication",
+              "permission",
+              "configuration",
+              "rate_limit",
+              "quota_exceeded",
+              "provider_unavailable",
+              "timeout",
+              "connection",
+              "response_format",
+              "api_error",
+              "internal"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "http_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Http Status"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "individual",
+              "shared"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "configuration",
+              "api_request",
+              "provider_response",
+              "response_parsing",
+              "revision"
+            ],
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "stage",
+          "message",
+          "scope"
+        ],
+        "title": "RevisionError",
+        "type": "object"
+      },
+      "RevisionSummary": {
+        "properties": {
+          "attempted_count": {
+            "title": "Attempted Count",
+            "type": "integer"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "selected_count": {
+            "title": "Selected Count",
+            "type": "integer"
+          },
+          "stopped_error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RevisionError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "limit",
+          "selected_count",
+          "attempted_count"
+        ],
+        "title": "RevisionSummary",
+        "type": "object"
+      },
+      "SourceIngredient": {
+        "description": "One original relationship row, including repeated normalized IDs.",
+        "properties": {
+          "ingredient_id": {
+            "title": "Ingredient Id",
+            "type": "integer"
+          },
+          "ingredient_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ingredient Type"
+          },
+          "ingredient_type_code": {
+            "title": "Ingredient Type Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "original_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Name"
+          },
+          "quantity_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity Text"
+          },
+          "recipe_ingredient_id": {
+            "title": "Recipe Ingredient Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recipe_ingredient_id",
+          "ingredient_id",
+          "name",
+          "quantity_text",
+          "ingredient_type_code",
+          "ingredient_type",
+          "original_name"
+        ],
+        "title": "SourceIngredient",
+        "type": "object"
+      },
+      "SourceRecipe": {
+        "description": "Full original recipe snapshot; quantities and servings stay as text.",
+        "properties": {
+          "calories": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calories"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "cooking_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cooking Time"
+          },
+          "cuisine_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cuisine Type"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "difficulty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difficulty"
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/SourceIngredient"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "recipe_id": {
+            "title": "Recipe Id",
+            "type": "integer"
+          },
+          "servings": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Servings"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/SourceStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "recipe_id",
+          "name",
+          "description",
+          "cuisine_type",
+          "category",
+          "cooking_time",
+          "calories",
+          "servings",
+          "difficulty",
+          "ingredients",
+          "steps"
+        ],
+        "title": "SourceRecipe",
+        "type": "object"
+      },
+      "SourceStep": {
+        "description": "An original step with its stable source identity and nullable context.",
+        "properties": {
+          "instruction": {
+            "title": "Instruction",
+            "type": "string"
+          },
+          "step_id": {
+            "title": "Step Id",
+            "type": "integer"
+          },
+          "step_number": {
+            "title": "Step Number",
+            "type": "integer"
+          },
+          "tip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tip"
+          }
+        },
+        "required": [
+          "step_id",
+          "step_number",
+          "instruction",
+          "tip"
+        ],
+        "title": "SourceStep",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Ingredient recognition and recipe recommendation for one-person households.",
+    "title": "My Little Chef API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/analyze": {
+      "post": {
+        "description": "Return ingredient candidates for the user to confirm; nothing is saved to the fridge.",
+        "operationId": "analyze_photo",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_photo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not a JPEG, PNG, WebP, HEIC or HEIF image"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Recognition failed or returned bad output"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Recognition temporarily unavailable; retry"
+          }
+        },
+        "summary": "Detect ingredients in a photo",
+        "tags": [
+          "vision"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Health Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Liveness check",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/recipes/catalog": {
+      "get": {
+        "operationId": "ingredient_catalog_recipes_catalog_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientCatalog"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get the versioned ingredient catalog",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/recipes/recommend": {
+      "post": {
+        "description": "Return recipes that use the given ingredients, fewest missing ingredients first.",
+        "operationId": "recommend",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recommend recipes for the fridge",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/recipes/recommendations": {
+      "post": {
+        "description": "Return all candidates; client display sorting is independent of AI priority.",
+        "operationId": "recommendations",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Ingredient-Catalog",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Ingredient-Catalog"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Recipe source is unavailable"
+          }
+        },
+        "summary": "Filter all recipes and revise selected candidates",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/recipes/source/{recipe_id}": {
+      "get": {
+        "operationId": "recipe_source_recipes_source__recipe_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recipe_id",
+            "required": true,
+            "schema": {
+              "title": "Recipe Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceRecipe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore a saved recipe original without AI",
+        "tags": [
+          "recipes"
+        ]
+      }
+    }
+  }
+}
