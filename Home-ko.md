@@ -2,36 +2,43 @@
 
 **언어:** [[English|Home]] · [[한국어|Home-ko]]
 
-작은 가구에서 요리하는 사용자를 위한 사진 보조 재료 관리·레시피 추천 앱이다.
-
+소규모 가구를 위한 사진 기반 냉장고 재료 관리·레시피 탐색 앱.
 **SNU SWPP Fall 2026 · Team 15**
 
-## 프로젝트 문서
+## 문서 안내
 
-* [[요구사항 및 명세서|Requirements-and-Specifications-ko]] — 제품 약속·스토리·AC·UI 흐름.
-* [[설계 문서|Design-Documentation-ko]] — 현재 구조·모델·인터페이스·결정.
-* [[테스트 문서|Testing-Documentation-ko]] — 계획·측정 결과·한계.
-* [[Project Management|Project-Management]] — 팀 일정·진행 상태(기존 영문).
-* [[Research Records|Research-Records]] — 기존 연구·DB 기록을 찾는 진입점(영문).
+| 문서 | 내용 |
+| --- | --- |
+| [요구사항 및 명세](Requirements-and-Specifications-ko) | 제품 목표·사용자 이야기·AC·구현 상태 |
+| [사용자 흐름](User-Flow-ko) | 현재 화면·사용자 동작·전이 |
+| [설계 문서](Design-Documentation-ko) | Android/서버 구조·DB·API·설계 선택 |
+| [테스트 문서](Testing-Documentation-ko) | 계획·재현 방법·날짜별 결과 |
+| [Project Management](Project-Management) | 일정·회의 기록·iteration 관리 |
+| [Research Records](Research-Records) | 과거 비교 실험과 prototype 근거 |
 
-SWPP 필수 문서의 주 언어는 영문이다. 현재 구현 관련 한국어 문서는 영문과 같은 소스 기준을 설명하며, 별도 번역이 없는 팀/과거 기록은 원문으로 연결한다.
+## 현재 구현 — Iteration 3
 
-## 현재 구현 — Iteration 2
+앱은 사진의 재료 후보를 사용자가 확인·저장한 뒤 기존 이름 기반 API로 레시피
+목록·상세·정렬·즐겨찾기를 제공한다. 냉장고·프로필·온보딩·즐겨찾기 ID는 팀원의
+DataStore 구현을 사용한다. 현재 앱에는 원본/AI 제안 전환이나 카탈로그 ID 매핑이 없다.
+팀원의 ID 기반 레시피 수정 API는 별도 서버 기능으로 유지한다.
 
-사진/갤러리 입력, 후보 확인·저장, catalog ID 매핑, 추천, 원본/AI 상태, 정렬·즐겨찾기를 연결했다. [[구현 기록|Iteration-2-Implementation-Notes-ko]]에서 흐름과 한계를 확인한다.
+개발 서버는 Oracle ARM에서 nginx·FastAPI/Uvicorn·PostgreSQL로 실행된다.
+실제 사진 인식은 OpenRouter, 로컬/CI 테스트는 mock을 사용한다.
+[[설계|Design-Documentation-ko]]와 [[API Reference|API-Reference-ko]]를 참고한다.
 
-PR11은 서버/Android CI를 통과했으나 main 병합 전이다. 도구/알레르기 필터·권위 있는1인분 환산·출처 URL은 미완성이다. 요구사항은 완성 제품의 약속이지 현재 전부 구현했다는 주장이 아니다.
+**기준:** 2026-10-22 source/배포 candidate `1962267`,
+[PR12](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/12)는 열려 있다.
+이전 PR11은 병합됐다. 현재 구현·아직 구현하지 않은 요구사항·
+[[Iteration2 기록|Iteration-2-Implementation-Notes-ko]]를 구분한다.
 
 ## AI 협업 보고서
 
-* [[Iteration 1|AI-Collaboration-Report-Iteration-1-ko]] — 당시 팀 보고서; prompt log는 보고서 안에서 연결.
+- [[Iteration1|AI-Collaboration-Report-Iteration-1-ko]] — 팀 보고서와 기여자 입력 기록.
+- Iteration2 팀 보고서: 게시할 최종 자료 미제공.
+- Iteration3 팀 보고서: iteration 종료 시 작성.
 
-Iteration2 팀 보고서는 아직 없다. 개인 초안을 최종 팀 보고서로 제시하지 않는다.
+## 자료
 
-## 상세 자료
-
-[[API Reference|API-Reference-ko]]는 설계 아래에서 사용 순서·공통 OpenAPI 계약을 설명한다. 팀 절차의 기존 공개 기록은 [[Project Management|Project-Management]]에서 확인한다. Research Records는 당시 pipeline 비교/vision 연구/DB prototype3개를 보존한다. 과거 설계는 Wiki 이력에서 찾고 이전 Iteration2 설계 URL은 최신 문서로 안내한다.
-
-## 외부 링크
-
-[코드 저장소](https://github.com/snuhcs-course/swpp-2026-project-team-15) · [Figma](https://www.figma.com/design/bxDeYMiAzC9LY7oHNj2OQV/my-little-chef?t=4IKrs5VSkKNKfJMZ-1)
+[코드와 실행 안내](https://github.com/snuhcs-course/swpp-2026-project-team-15) ·
+[Figma](https://www.figma.com/design/bxDeYMiAzC9LY7oHNj2OQV/my-little-chef?t=4IKrs5VSkKNKfJMZ-1)

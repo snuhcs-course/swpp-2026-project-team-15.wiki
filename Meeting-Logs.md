@@ -1,0 +1,92 @@
+# Meeting Logs
+
+**Languages:** [[English|Meeting-Logs]] · [[한국어|Meeting-Logs-ko]]
+
+These are the previously published Iteration1 summaries. Dates were confirmed by the then-PM; exact meeting times were not supplied. New meetings and current assignments require actual team records.
+
+## Early planning: 2026-09-09 to 2026-09-25
+
+Source: team discussion summary, proposal documents, and dates supplied by the Iteration 1 PM. This is a period summary, not verbatim minutes.
+
+### Timeline
+
+| Date | Discussion and outcome |
+| --- | --- |
+| Sep 9 | Team organized and began project coordination. |
+| Sep 14 | Brainstormed everyday difficulties, especially the effort of deciding what to cook while living alone and using a small fridge. |
+| Sep 16 | Discussed candidate themes after the team presentation and chose to develop the cooking idea. |
+| Sep 17–18 | Prepared the first proposal. The product direction focused on using available ingredients to recommend practical recipes. |
+| Sep 21 | Prepared the team schedule and iteration work allocation. |
+| Sep 23 | Developed user stories and criteria to describe the ingredient-registration and recommendation flow. |
+| Sep 24–25 | Refined wireframes and final proposal. The [Figma canvas](https://www.figma.com/design/bxDeYMiAzC9LY7oHNj2OQV/my-little-chef?t=4IKrs5VSkKNKfJMZ-1) records the planned UI. |
+
+### Decisions and questions carried forward
+
+- The application targets one-person/small-household cooking with limited ingredients and tools.
+- The team wanted photo-assisted entry to reduce typing, while keeping user review because detection can be wrong.
+- The complete inventory model, recommendation ranking, and AI adaptation rules required later technical work.
+
+The first and final proposal files are managed as course submission sources outside this repository. See [Iteration 1 status](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/a27bf0a/docs/iterations/iteration-1-status.md) for implementation evidence.
+
+## Research and implementation: 2026-09-27 to 2026-10-06
+
+Source: team discussion summary, branch commits, recipe database Wiki, and dates supplied by the Iteration 1 PM. These notes summarize progress; they do not claim an integrated release.
+
+### Timeline
+
+| Date | Discussion and evidence |
+| --- | --- |
+| Sep 27–30 | Explored recipe data and image-recognition approaches. The research branch later added candidate pipelines and a benchmark. The benchmark uses simulated ingredient mentions and is not a real-photo accuracy result. |
+| Oct 4 | Discussed the recipe DB structure. SQLite was chosen for local schema/import experiments; a server DB and ORM remain open. |
+| Oct 5 | Shared Android work in progress and recipe DB progress. The DB branch added schema, importer, and setup notes. |
+| Oct 6 | Shared the Android prototype, further recipe data progress, and server responsibilities. The Android screens use mock data; the server and client are not yet connected. |
+
+### Recipe data findings
+
+- The source has recipe basics, cooking steps, and ingredients with main/secondary/seasoning categories. The ingredient quantities describe a whole recipe, not each step.
+- The current local DB has 537 recipes, 2,870 steps, 701 unique ingredients, and 5,933 recipe-ingredient rows. Tool and allergen relation tables still have no rows.
+- The source recipe and step image URLs were confirmed by the provider to be unused. Images for selected recipes will be sourced separately.
+- One-person serving conversion, recipe selection, synonym cleanup, and tool/allergen mapping are later work.
+
+### Open integration work
+
+- Specify image-to-candidate-ingredients and inventory-to-recipes API contracts.
+- Determine where inventory is stored and how the Android client saves confirmed changes.
+- Test recognition against real photos before selecting a production model or reporting detection accuracy.
+
+Related: [Recipe Database Wiki](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Recipe-Database), [Iteration 1 status](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/a27bf0a/docs/iterations/iteration-1-status.md).
+
+## TA meeting and Iteration 2 follow-up — 2026-10-07
+
+Source: Iteration 1 PM's summary of the TA meeting and team follow-up. Items marked **proposal** were discussed but not yet implemented or finalized.
+
+### TA feedback
+
+- Keep the schedule granular. Add new work as `A1`, `A2`, etc. without renumbering existing `P` tasks; list only actual participants and workers.
+- Track team meetings and decisions so later PMs can reconstruct why the project changed.
+- Make the difference from generic recipe apps concrete: easy ingredient registration and recommendations tailored to a person living alone.
+- Check the tradeoff between registration convenience and accuracy. Try practical alternatives when recognition quality is uncertain.
+- Complete enough of the single-person recommendation flow that the project purpose is visible.
+- Consider proactive suggestions such as an additional ingredient that unlocks more dishes.
+
+### Team follow-up and proposed behavior
+
+| Topic | Discussion | State |
+| --- | --- | --- |
+| Serving size and tools | Curate recipes and quantities for one person; connect recipes to required cooking tools. | Iteration 2 data/product work |
+| Refresh | Offer another feasible recipe when a user dislikes a result, following the filtered order. | Proposal; ranking details open |
+| AI substitution | Consider limited ingredient and serving changes for similar ingredients; show when an unavailable ingredient would enable a recipe. The server would send the adapted result to the client. | Proposal; boundaries and validation open |
+| Server flow 1 | Receive a photo, analyze it, return candidate ingredient names for user confirmation. | Direction agreed; API pending |
+| Server flow 2 | Receive confirmed fridge contents and user constraints; return feasible recipes from the DB. | Direction agreed; API pending |
+| User profile | Include allergies, cooking tools, and ingredients as recommendation inputs. | Data contract pending |
+| Seasonings | Consider a checklist for commonly held seasonings that fridge photos may not reveal. | Option to evaluate |
+
+### Next actions
+
+1. Specify the two API contracts and mock replacement sequence with Android and server owners.
+2. Choose a small pilot recipe set and record one-person serving, tool, allergen, and missing-ingredient rules.
+3. Run a limited real-photo recognition study; document correction burden and fallback entry paths.
+4. Write safe boundaries for AI recipe adjustment and distinguish original source content from generated changes.
+5. Keep the schedule, decision log, and Wiki aligned as these choices are resolved.
+
+Source: [Iteration1 meeting summaries](https://github.com/snuhcs-course/swpp-2026-project-team-15/tree/a27bf0a/docs/meetings).

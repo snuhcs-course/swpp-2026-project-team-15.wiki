@@ -1,5 +1,7 @@
 # Iteration 2 — 통합 구현 기록
 
+> 과거 기록 — 2026-10-20의236a605 통합 후보를 설명한다. 이후 팀원 원본 앱 동작으로 복원했으며, 여기의 카탈로그·AI 전환·원본 재조회는 현재 앱에 없다. 현재 흐름은 [[User-Flow-ko]], 구조는 [[Design-Documentation-ko]]를 따른다.
+
 **언어:** [[English|Iteration-2-Implementation-Notes]] · [[한국어|Iteration-2-Implementation-Notes-ko]]
 
 **Iteration 2 · Android/서버 통합 후보 · 2026-10-20**

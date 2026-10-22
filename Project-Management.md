@@ -1,23 +1,29 @@
-# Project management and handoff
+# Project Management
 
-The team records schedule details in the course workbook and keeps meeting outcomes, decisions, and PM handoff steps next to the code. This Wiki page is an index so future PMs can find the operational record without copying it into two places.
+## Current increment
 
-## Current state
+Iteration3 adds Oracle ARM deployment, PostgreSQL dataset operations, OpenRouter
+providers and a cloud APK endpoint while preserving contributor product behavior.
+[PR12](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/12), candidate
+`1962267`, is deployed for development; main review/merge remains separate.
 
-Iteration 1 closes on 2026-10-09. Hyeokjun Kweon is the Iteration 1 PM; the schedule names Ahyoon Choi as the Iteration 2 PM. The Android UI, recipe DB, and research work live on separate branches. The end-to-end app/server flow is still integration work.
+## Coordination records
 
-## Operational documents
+| Record | Location / status |
+| --- | --- |
+| Task schedule, owners and metrics | [Team schedule](https://docs.google.com/spreadsheets/d/1yPhCE9JO4yCT3sBmM0J7XwLPChvMKI4ER1keE1YTvek/edit?gid=1533464390#gid=1533464390); PM updates actual progress |
+| Meeting outcomes | [Meeting Logs](Meeting-Logs); confirmed historical summaries, new records require actual meeting evidence |
+| Technical choices | [Design Documentation](Design-Documentation) |
+| Test plans and results | [Testing Documentation](Testing-Documentation) |
+| AI collaboration | [Iteration1 team report](AI-Collaboration-Report-Iteration-1); Iteration2 final team report not supplied |
+| Current PM and iteration dates | Confirm against the current team schedule; not inferred from old rotation |
 
-- [Iteration 1 status and evidence](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/iterations/iteration-1-status.md)
-- [Dated meeting log](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/meetings/README.md)
-- [Decision log and open choices](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/decisions.md)
-- [PM handoff checklist](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/docs/pm-handoff.md)
+For handoff, reconcile the schedule, open PRs, TA feedback, pending decisions and
+submission status. Code PRs and Wiki publications are separate operations.
 
-## Submission documentation
+## Historical context
 
-- [[Requirements-and-Specifications]] and [[Requirements-and-Specifications-ko]]
-- [[Design-Documentation]] and [[Design-Documentation-ko]]
-
-The English Wiki pages are the course-facing versions. Their Markdown sources and Korean counterparts are in the [documentation PR](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/2) under `docs/submission/iteration-1/`. The Word/PDF copies should be checked against these pages before submission. Annotated screen wireframes still need to be added to the Requirements & Specifications PDF and Wiki page.
-
-For technical detail, see [[Design-Documentation]], [[Pipeline-Candidate-Comparative-Evaluation]], and [[Recipe-Database]]. The research benchmark is a limited simulation and should not be cited as measured real-photo recognition quality.
+The original Iteration1 handoff named Hyeokjun Kweon as PM and Ahyoon Choi as the
+next PM. It is not used as the current rotation. Earlier status/decisions/PM
+instructions remain in the [Iteration1 source snapshot](https://github.com/snuhcs-course/swpp-2026-project-team-15/tree/a27bf0a/docs).
+The former main/docs links were removed when those files left the code tree.

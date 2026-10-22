@@ -33,24 +33,6 @@
         "title": "Body_analyze_photo",
         "type": "object"
       },
-      "CatalogIngredient": {
-        "properties": {
-          "ingredient_id": {
-            "title": "Ingredient Id",
-            "type": "integer"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "ingredient_id",
-          "name"
-        ],
-        "title": "CatalogIngredient",
-        "type": "object"
-      },
       "ErrorResponse": {
         "properties": {
           "detail": {
@@ -127,27 +109,6 @@
           "confidence"
         ],
         "title": "IngredientCandidate",
-        "type": "object"
-      },
-      "IngredientCatalog": {
-        "properties": {
-          "ingredients": {
-            "items": {
-              "$ref": "#/components/schemas/CatalogIngredient"
-            },
-            "title": "Ingredients",
-            "type": "array"
-          },
-          "version": {
-            "title": "Version",
-            "type": "string"
-          }
-        },
-        "required": [
-          "version",
-          "ingredients"
-        ],
-        "title": "IngredientCatalog",
         "type": "object"
       },
       "ModelResult": {
@@ -1060,24 +1021,28 @@
         ]
       }
     },
-    "/recipes/catalog": {
+    "/ready": {
       "get": {
-        "operationId": "ingredient_catalog_recipes_catalog_get",
+        "operationId": "ready_ready_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/IngredientCatalog"
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Ready Ready Get",
+                  "type": "object"
                 }
               }
             },
             "description": "Successful Response"
           }
         },
-        "summary": "Get the versioned ingredient catalog",
+        "summary": "Database and recipe readiness",
         "tags": [
-          "recipes"
+          "health"
         ]
       }
     },
@@ -1127,24 +1092,6 @@
       "post": {
         "description": "Return all candidates; client display sorting is independent of AI priority.",
         "operationId": "recommendations",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "X-Ingredient-Catalog",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Ingredient-Catalog"
-            }
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1181,48 +1128,6 @@
           }
         },
         "summary": "Filter all recipes and revise selected candidates",
-        "tags": [
-          "recipes"
-        ]
-      }
-    },
-    "/recipes/source/{recipe_id}": {
-      "get": {
-        "operationId": "recipe_source_recipes_source__recipe_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "recipe_id",
-            "required": true,
-            "schema": {
-              "title": "Recipe Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SourceRecipe"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Restore a saved recipe original without AI",
         "tags": [
           "recipes"
         ]

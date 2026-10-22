@@ -2,38 +2,44 @@
 
 **Languages:** [[English|Home]] · [[한국어|Home-ko]]
 
-A photo-assisted ingredient inventory and recipe recommendation app for people cooking in small households.
-
+A photo-assisted fridge inventory and recipe browsing app for small households.
 **SNU SWPP Fall 2026 · Team 15**
 
-## Project documentation
+## Start here
 
-* [[Requirements and Specifications|Requirements-and-Specifications]] — intended features, user stories, acceptance criteria and UI flow.
-* [[Design Documentation|Design-Documentation]] — current architecture, data model, API contracts and design decisions.
-* [[Testing Documentation|Testing-Documentation]] — test plan, measured results and limitations.
-* [[Project Management|Project-Management]] — schedule and iteration status.
-* [[Research Records|Research-Records]] — historical comparisons, research design and database prototype; distinct from product testing.
+| Document | Read it for |
+| --- | --- |
+| [Requirements and Specifications](Requirements-and-Specifications) | Product goals, user stories, acceptance criteria and implementation status |
+| [User Flow](User-Flow) | Current screens, user actions and transitions |
+| [Design Documentation](Design-Documentation) | Android/server architecture, database, APIs and design choices |
+| [Testing Documentation](Testing-Documentation) | Test plans, reproducible checks and dated results |
+| [Project Management](Project-Management) | Schedule, meeting records and iteration coordination |
+| [Research Records](Research-Records) | Historical alternatives and prototype evidence |
 
-English is the primary language for the course documents. Where a Korean translation exists, use the language links at the top of that page. Current code-related Korean companions use the same implementation checkpoint. Team-process and historical research pages retain their existing source language and dates.
+## Current implementation — Iteration 3
 
-## Current increment — Iteration 2
+The app recognizes ingredient candidates, lets users review and save names, and
+uses the original name-based recipe API for lists, detail, sorting and favorites.
+Fridge/profile/onboarding/favorite IDs use the contributor DataStore implementation.
+There is no original/AI suggestion toggle or catalog-ID mapping in the current app.
+The contributor ID-based recipe revision API remains a separate server capability.
 
-Photo/gallery input, ingredient review and persistence, catalog mapping, recipe recommendations, original/AI outcome display, sorting and favorites are connected. See [[Implementation Notes|Iteration-2-Implementation-Notes]] for the user flow and current limits.
+The development backend runs on Oracle ARM with nginx, FastAPI/Uvicorn and
+PostgreSQL. OpenRouter handles live photo recognition; local/CI tests use mocks.
+See [[Design Documentation|Design-Documentation]] and [[API Reference|API-Reference]].
 
-[PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/11) has passing server/Android CI; the implementation candidate has not yet been merged into main. Tool/allergy filtering, authoritative one-serving conversion and source URLs remain incomplete. The requirements describe the intended product, not a claim that every story is implemented.
+**Checkpoint:** source/deployed candidate `1962267`, 2026-10-22;
+[PR #12](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/12) is open.
+The previous integration PR #11 is merged. Current implementation is distinct from
+unimplemented product requirements and the [[Iteration 2 checkpoint|Iteration-2-Implementation-Notes]].
 
 ## AI collaboration reports
 
-* [[Iteration 1|AI-Collaboration-Report-Iteration-1]] — team report, with language and prompt-log links inside.
+- [[Iteration 1|AI-Collaboration-Report-Iteration-1]] — team report and linked contributor input records.
+- Iteration 2 team report: not supplied for publication.
+- Iteration 3 team report: prepare at iteration close.
 
-The Iteration 2 team report is not yet available; an individual draft is not presented as a completed team report.
+## Resources
 
-## Detailed references
-
-[[API Reference|API-Reference]] explains API usage and provides generated OpenAPI contract tables. It is maintained under [[Design Documentation|Design-Documentation]]. [[Project Management|Project-Management]] retains the previously published team-process context.
-
-[[Research Records|Research-Records]] links to the preserved pipeline comparison, vision-to-recipe research design and recipe database prototype. Earlier document versions remain in Wiki history; the former Iteration2 design URL continues to link to the current design.
-
-## External resources
-
-[Code repository](https://github.com/snuhcs-course/swpp-2026-project-team-15) · [Figma](https://www.figma.com/design/bxDeYMiAzC9LY7oHNj2OQV/my-little-chef?t=4IKrs5VSkKNKfJMZ-1)
+[Code and setup](https://github.com/snuhcs-course/swpp-2026-project-team-15) ·
+[Figma](https://www.figma.com/design/bxDeYMiAzC9LY7oHNj2OQV/my-little-chef?t=4IKrs5VSkKNKfJMZ-1)

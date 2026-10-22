@@ -1,30 +1,69 @@
 # API Reference
 
+**Team 15 · 2026-10-22 · version 0.5**
+
 **Languages:** [[English|API-Reference]] · [[한국어|API-Reference-ko]]
 
-This page explains how the Android client uses the current server API. Endpoint and model tables below are generated from OpenAPI; workflow notes describe behavior that schemas alone cannot express. See [[Design Documentation|Design-Documentation]] for architecture and [[Testing Documentation|Testing-Documentation]] for verification.
+The Android app uses photo recognition and name-based recipe recommendations. The server also exposes the contributor ID-based filtering/revision contract independently. Source: [`1962267`](https://github.com/snuhcs-course/swpp-2026-project-team-15/tree/19622674c5f0bef9fa14ae57cf98386f94a95293). See [[Design Documentation|Design-Documentation]] for architecture and [[Testing Documentation|Testing-Documentation]] for measured results.
 
-## Usage sequence
+## Document Revision History
 
-1. Send a photo as multipart field `image` to `POST /analyze`. Results are unconfirmed names; the user reviews/edits them before saving.
-2. Read `GET /recipes/catalog`. Resolve confirmed names to the returned IDs; the client uses trimmed, case-insensitive exact matching with the existing 달걀→계란 fallback. Disclose unmapped names.
-3. Send `ingredient_ids` and optional `revision_limit` to `POST /recipes/recommendations`, with the catalog's `version` in `X-Ingredient-Catalog`. The Android client sends this header; the server currently permits omission.
-4. Render source originals separately from `revised`, `refused`, `failed` and `not_attempted`. HTTP200 does not imply AI revision succeeded. Server array order is not a client display-sort contract.
-5. Restore a saved original through `GET /recipes/source/{recipe_id}` without regenerating AI suggestions. `/recipes/recommend` remains the legacy name-based endpoint with a different staple policy.
+| Version | Date | Changes |
+| --- | --- | --- |
+| 0.5 | 2026-10-22 | Regenerated the deployed contract; documented the name-based app, separate ID API, readiness, and current runtime errors. Earlier reference revisions remain in Wiki history. |
 
-Only water is assumed available under the integrated policy. The current560-ingredient dataset is incompatible with the older701-item ID catalog; do not copy IDs across datasets. Mock vision replays fixtures and mock revision returns a labeled refusal.
+## App usage
+
+1. Send a photo to `POST /analyze` as multipart field `image`. Review/edit returned candidates before storing confirmed names in the local fridge.
+2. Send those names to `POST /recipes/recommend`. The response contains recipe metadata, ingredient names, steps, missing names, and the server's assumed staples.
+3. Display the current recipe model and retain favorite IDs locally. Recipe objects are cached in the ViewModel's `seen` map; there is no automatic original-by-ID restoration after restart.
+
+```json
+{"ingredients":["달걀","대파","밥"],"max_missing":3,"limit":20}
+```
+
+`ingredients` is required; `max_missing` defaults to 3 (0–5), and `limit` defaults to 20 (1–100). This name route expands the configured synonyms/prepared forms and assumes ten staples. At least one actual fridge ingredient must match. Ranking is missing count, descending fridge matches, then recipe ID. It does not run LLM revision.
+
+The original app cancels the previous refresh Job and converts request failures to an empty list with `runCatching`; it has no separate recommendation-error state or generation guard. Its API client has a 60-second read timeout. nginx uses 30 seconds between upstream reads for the name route and 210 seconds for recognition/ID revision.
+
+## Separate ID recommendation API
+
+`POST /recipes/recommendations` accepts `ingredient_ids` and optional `revision_limit` (default 3, range 1–5). IDs must be registered in the server's matching dataset; duplicates are removed. The current app does not call this endpoint. `/recipes/catalog`, `/recipes/source/{recipe_id}`, and `X-Ingredient-Catalog` are not part of the current API.
+
+This policy assumes only water, excludes water/resolved seasonings from filtering counts, and selects candidates with general matches ≥2 or main matches ≥1. It returns all filtered candidates and attempts bounded, sequential revision on selected candidates. Server array order is not a client display-sort contract.
+
+| Revision state | Meaning |
+| --- | --- |
+| `revised` | A structured revision result was returned. |
+| `refused` | The model declined to produce a revision. |
+| `failed` | An attempted candidate failed; the response includes allowlisted error metadata. |
+| `not_attempted` | Outside the selection limit or skipped after a shared failure. |
+
+HTTP 200 can contain revision failures. Originals remain in the response. Structural parsing does not verify ingredient feasibility, source-reference semantics, allergies, or cooking safety. Individual failures allow later candidates to proceed; shared authentication/configuration/quota/provider failures stop the remaining plan. Automatic paid retries and silent mock fallback are not used. Mock vision replays a fixture; mock revision returns a labeled refusal.
+
+## Health and runtime errors
+
+| Route / condition | Runtime behavior |
+| --- | --- |
+| `GET /health` | 200 when the API responds; no DB/AI check. |
+| `GET /ready` | 200 after loading complete, nonempty sources with water ID 204 present; 503 if unavailable. It does not call AI. |
+| Analyze input | Unsupported MIME 415, empty body 422, image over 16 MiB 413. nginx also limits the entire request body to 16 MiB. |
+| Analyze provider | Recognition failure 502; temporary provider unavailability 503. |
+| ID recommendation input | Unknown IDs or invalid revision limits 422. |
+| ID source availability | 503 when the source cannot be read or validated. |
+| nginx AI rate limit | IP-based frequency rejection 429; the connection limit has its own default 503 response. |
+
+Some runtime statuses, including `/ready` 503 and image-size 413, are not explicitly declared in OpenAPI. Generated tables list declarations only. Python validators also enforce ID deduplication and revision-field consistency beyond the schema representation.
 
 ## Interactive documentation and schema
 
-After starting the server using the repository README, open the configured server base URL plus `/docs` (Swagger UI), `/redoc` or `/openapi.json`. These paths are relative to your running server; no publicly deployed server is implied. This Wiki provides a readable contract without requiring a running server.
+The deployed development service uses HTTP port 80; domain/TLS configuration remains a release step. Append `/docs`, `/redoc`, or `/openapi.json` to the configured server base URL for interactive documentation. No paid request is needed to view the schema.
 
-The [OpenAPI snapshot](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-15/api/openapi.json) is generated from the same application factory without running requests or reading private recipe data. It is a generated artifact, not a second manually maintained specification. Python generation converts schema structure into Markdown; it does not translate English/Korean prose. Edit route/schema declarations for contract changes and regenerate the reference.
+The [local snapshot](api/openapi.json) below is generated deterministically from the application factory without recipe-data reads or provider calls. Route/schema declarations are the contract source. The Korean companion shares these generated endpoint/model tables; explanatory prose is maintained in both languages.
 
-## Runtime-error notes and declaration gaps
+Source: [routes](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/app/recipes/router.py), [schemas](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/app/recipes/schemas.py), [vision route](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/app/vision/router.py), [name policy](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/app/recipes/constants.py), [ID service](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/app/recipes/recommendations.py), [health checks](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/app/main.py), [nginx](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/deploy/nginx.conf).
 
-The current source handlers also return409 on catalog-version mismatch,422 for unknown IDs/invalid revision limits,404 for a missing original and503 for unavailable catalog/source data. `POST /analyze` rejects unsupported media with415 and empty uploads with422, and distinguishes provider502/503 failures. Some responses are not explicitly declared in OpenAPI, so the generated response tables are incomplete as a description of runtime behavior. This reference records the gap rather than inventing schema declarations; the missing declarations remain a source-documentation follow-up.
-
-Python validators also enforce behavior not completely expressible in OpenAPI, including outcome-field consistency and deduplicating ingredient IDs. Structural validation is not food-safety or semantic validation. [[Testing-Documentation]] records the actual test scope.
+Development service: [Swagger UI](http://158.101.141.165/docs) · [OpenAPI JSON](http://158.101.141.165/openapi.json).
 
 <!-- openapi-generated:start -->
 
@@ -32,9 +71,9 @@ Python validators also enforce behavior not completely expressible in OpenAPI, i
 
 This section is generated from FastAPI's declared OpenAPI schema, not translated by a language model.
 
-Source: `236a6055e87f472056b6976ff2fdf987a03431b2`. OpenAPI `3.1.0`; app metadata version `0.1.0`.
+Source: `19622674c5f0bef9fa14ae57cf98386f94a95293`. OpenAPI `3.1.0`; app metadata version `0.1.0`.
 
-Schema SHA-256: `e6b94190047680136b817a4ae85b759a4099ee6bd07ea9290e65ecbaf3f55075`.
+Schema SHA-256: `e05ec2fc1a245617efe8c3fc02b0ad75fe18c7c5f569ef581ac1df0e3d6032c4`.
 
 Only declared responses appear below; see the runtime-error notes above for known declaration gaps.
 
@@ -62,13 +101,13 @@ Liveness check
 | --- | --- | --- |
 | 200 | Successful Response | application/json: object |
 
-### GET `/recipes/catalog`
+### GET `/ready`
 
-Get the versioned ingredient catalog
+Database and recipe readiness
 
 | Declared response | Description | Body schema |
 | --- | --- | --- |
-| 200 | Successful Response | application/json: IngredientCatalog |
+| 200 | Successful Response | application/json: object |
 
 ### POST `/recipes/recommend`
 
@@ -89,10 +128,6 @@ Filter all recipes and revise selected candidates
 
 Return all candidates; client display sorting is independent of AI priority.
 
-| Parameter | In | Required | Type | Constraints |
-| --- | --- | --- | --- | --- |
-| X-Ingredient-Catalog | header | false | string / null | — |
-
 Request body: `application/json`, required `true`, schema `RecommendationsRequest`.
 
 | Declared response | Description | Body schema |
@@ -100,19 +135,6 @@ Request body: `application/json`, required `true`, schema `RecommendationsReques
 | 200 | Successful Response | application/json: RecommendationsResponse |
 | 422 | Validation Error | application/json: HTTPValidationError |
 | 503 | Recipe source is unavailable | — |
-
-### GET `/recipes/source/{recipe_id}`
-
-Restore a saved recipe original without AI
-
-| Parameter | In | Required | Type | Constraints |
-| --- | --- | --- | --- | --- |
-| recipe_id | path | true | integer | — |
-
-| Declared response | Description | Body schema |
-| --- | --- | --- |
-| 200 | Successful Response | application/json: SourceRecipe |
-| 422 | Validation Error | application/json: HTTPValidationError |
 
 ## Generated model schemas
 
@@ -131,13 +153,6 @@ Unconfirmed candidates: the user must review them before they enter the fridge.
 | Field | Required | Type | Constraints | Description |
 | --- | --- | --- | --- | --- |
 | image | yes | string | — | Fridge or pantry photo, sent unchanged |
-
-### CatalogIngredient
-
-| Field | Required | Type | Constraints | Description |
-| --- | --- | --- | --- | --- |
-| ingredient_id | yes | integer | — | — |
-| name | yes | string | — | — |
 
 ### ErrorResponse
 
@@ -166,13 +181,6 @@ Unconfirmed candidates: the user must review them before they enter the fridge.
 | confidence | yes | number | — | Highest model confidence among merged items, 0-1 |
 | name | yes | string | — | Generic ingredient name used for recipe matching |
 | raw_texts | yes | array&lt;string&gt; | — | Labels or descriptions seen in the photo |
-
-### IngredientCatalog
-
-| Field | Required | Type | Constraints | Description |
-| --- | --- | --- | --- | --- |
-| ingredients | yes | array&lt;CatalogIngredient&gt; | — | — |
-| version | yes | string | — | — |
 
 ### ModelResult
 

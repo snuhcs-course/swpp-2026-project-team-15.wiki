@@ -1,5 +1,7 @@
 # Iteration 2 — Implemented Integration Notes
 
+> Historical checkpoint — this page records the 2026-10-20 integration candidate236a605. Its catalog mapping, AI toggle and favorite-source lookup were later removed when restoring the contributor app. For the current product, see [[User-Flow]] and [[Design-Documentation]].
+
 **Languages:** [[English|Iteration-2-Implementation-Notes]] · [[한국어|Iteration-2-Implementation-Notes-ko]]
 
 **Iteration 2 · Integrated app/server candidate · 2026-10-20**

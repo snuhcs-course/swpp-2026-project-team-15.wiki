@@ -1,13 +1,15 @@
 # My Little Chef — Requirements and Specifications
 
-**Team 15 · Iteration 2 · 2026-10-20 · version 0.5**
+**Team 15 · Iteration 3 · 2026-10-22 · version 0.6**
 
 **Languages:** [[English|Requirements-and-Specifications]] · [[한국어|Requirements-and-Specifications-ko]]
 
-The Korean companion reflects the same Iteration 2 checkpoint (version 0.5). Product commitments remain separate from the implementation-status table.
-**Scope:** The requirements below describe the intended product. Current Iteration2 implementation and remaining gaps are stated separately; original stories/AC remain unchanged.
+The Korean companion reflects the same Iteration3 checkpoint (version0.6). Product commitments remain separate from the implementation-status table.
+**Scope:** The requirements below describe the intended product. Current Iteration3 implementation and remaining gaps are stated separately; original stories/AC remain unchanged.
 
-**Implementation checkpoint:** [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/11), feature commit236a605 targeting main a27bf0a, including original client88d3380 and recipe89fc8ba. Stories and acceptance criteria are unchanged.
+**Implementation checkpoint:** 2026-10-22 · Iteration3 · source/deployed candidate `1962267`,
+[PR #12](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/12) (open).
+Existing user stories and acceptance criteria below are retained; current implementation is reported separately.
 
 ## Document Revision History
 
@@ -18,10 +20,11 @@ The Korean companion reflects the same Iteration 2 checkpoint (version 0.5). Pro
 | 0.3 | 2026-10-09 | Refined six mandatory user stories, candidate features, and the UI flow. |
 | 0.4 | 2026-10-20 | Integrated behavior and requirement/verification gaps; preserved original stories/AC |
 | 0.5 | 2026-10-20 | Clarified publication status, current source and illustrated UI behavior; no story/AC changes |
+| 0.6 | 2026-10-22 | Updated current implementation status, contributor user flow and Oracle deployment checkpoint; retained stories/AC |
 
 ## Project Abstract
 
-My Little Chef helps Korean students and other people living alone choose meals using ingredients they have confirmed. Users photograph food, review and correct candidate names, and save the chosen items in a digital refrigerator. The current increment persists that inventory and the user profile, maps ingredient names to the server catalog, and presents filtered recipes with quantities, steps and missing ingredients. Users can sort results, save favorites and restore original recipe details after reopening the application. Any AI suggestion is clearly separated from the original, including explicit refusal or failure outcomes. The completed product is intended to support small kitchens, cooking tools, allergy restrictions and practical serving information. Those intentions are not all delivered: reliable tool/allergen metadata, authoritative one-serving conversion and original-source URLs remain gaps. Users must not interpret a successful AI response as verified cooking safety. This iteration concentrates on a reproducible client–server flow, transparent state handling and evidence-based integration testing rather than claiming complete recipe suitability.
+My Little Chef helps Korean students and other people living alone choose meals from food they have at home. Users photograph ingredients, review and correct the recognized candidates, and save confirmed names in a digital refrigerator. The app also stores a profile, cooking tools, allergy selections and favorite recipe identifiers locally. Its current Android implementation requests recipes using ingredient names and presents the contributor recipe list, detail and sorting screens. Photo recognition runs through a server provider, while ordinary development tests use recorded or controlled mock responses. The development service runs on Oracle ARM with nginx, FastAPI and PostgreSQL, keeping provider credentials outside the application. The completed product is intended to help beginners understand missing ingredients, available tools, allergy constraints and practical serving information before choosing a meal. These are product requirements, not a claim that every criterion is already implemented. Tool and allergen filtering, source attribution, dependable one-serving conversion and alternative-result behavior still require work or team decisions. A separate contributor server API supports ID-based filtering and recipe revision, but the current app does not use that API or show AI suggestions. The project evaluates implemented behavior through reproducible tests and will assess recognition quality and user acceptance against separately declared plans.
 
 ## Customers and Use Context
 
@@ -140,31 +143,27 @@ flowchart LR
 | Recipe Detail | Read source, amounts, steps, missing items, adjustments | Back to results; clearly separate original and suggested content |
 | Favorites | Open or remove saved recipes | Recipe detail; show an empty-favorites state |
 
-### Current screen sketches
+### Current screens and transitions
 
-These wireframes describe observed controls and failure paths in candidate236a605. They do not change the acceptance criteria or claim a completed usability test. The team Figma remains the original design reference.
+[[User Flow|User-Flow]] records the current contributor app screens, actions and
+implemented failure paths. The diagram above describes the intended product;
+remaining acceptance criteria are not represented as completed UI.
+Earlier Iteration2 integration sketches remain in [[Iteration-2-Implementation-Notes]].
 
-![Ingredient entry, confirmation and manual fallback](images/wireframes-ingredients-iter2.svg)
+## Iteration3 implementation status
 
-![Profile, recipe detail and favorites](images/wireframes-recipes-iter2.svg)
-
-## Iteration 2 Scope and Requirement Status
-
-![Current UI flow and failure paths](images/flow-iter2.svg)
-
-The original stories above describe the completed product. They are not all delivered in Iteration2. No UAT stories are newly frozen by this revision.
-
-| Requirement | Current implementation | Remaining limitation / evidence |
+| Requirement | Current implementation | Remaining scope |
 | --- | --- | --- |
-| US01 | Profile/tools/allergies persist through the existing DataStore repository | Tools/allergies do not yet affect filtering; suitability is explicitly unverified |
-| US02 | Photo candidates remain separate until confirmation; users can edit/remove/add; retry/manual input remain available | Automated network/render and manual live device evidence; not a recognition-accuracy claim |
-| US03 | Name persistence, normalization/deduplication and repository deletion | Repository/file-reopen tests cover state; a full UI deletion acceptance result is not claimed |
-| US04 | Canonical ID filtering, missing counts, sorting and explicit empty/error/partial states | No complete allergy/tool filtering; counts exclude seasonings while full absent list includes them |
-| US05 | Original quantities/servings/steps/tips and clearly separated suggestions | No authoritative one-serving conversion; new source data has no URL field, so original-source attribution URL remains a gap |
-| US06 | Favorite IDs persist, originals restore without AI and sort modes work | No guarantee of a different eligible recipe on refresh; prior AI suggestions are not persisted |
-| Candidate adjustment | AI can suggest or refuse changes; original always retained | Structural output validity is not semantic/food-safety verification |
-| NFR01/03 | Unverified suitability is disclosed; originals and suggestions separated | Reliable allergen metadata and source URLs still unavailable |
-| NFR02/04/05 | User confirmation, server-only credentials, separate states | Client cancellation cannot cancel an already running synchronous provider request |
-| NFR06 | Explicit request timeout budget and recorded device/provider runs | No general numerical latency target or population-level usability claim yet |
+| US01 | Profile/tools/allergies persist in DataStore | Tools/allergies do not affect recipe filtering |
+| US02 | Photo candidates are reviewed/edited before save; manual entry is available | Real-model evaluation is separate from mock UI verification |
+| US03 | Ingredient names can be added, removed and persisted | Exact remaining quantities are not tracked |
+| US04 | Original name-based recommendation API and contributor sorting | No allergy/tool filtering; request failure and empty results are not distinct in the current ViewModel |
+| US05 | Original contributor recipe detail: name, time, ingredients and steps | No source URL or verified one-serving conversion; no AI suggestion screen |
+| US06 | Favorite IDs persist and recipes can be saved/unsaved | Recipe details depend on the session's seen cache; no server-source restoration or guaranteed different refresh candidate |
+| Candidate adjustment | Contributor ID/revision API remains available on the server | Not connected to the current app; no new product commitment is made here |
+| NFR01/03 | Source detail uses original app presentation | Allergen metadata, source attribution and serving guarantees remain incomplete |
+| NFR02/04 | Review before saving; provider credentials stay on the server | Verify actual permissions and network behavior in tests |
+| NFR05 | Recognition review has retry/manual paths | Recipe request errors are currently mapped to an empty list |
+| NFR06 | Oracle development endpoint and bounded transport settings | Numerical latency goals/measurements remain to be agreed and evaluated |
 
 Test mapping and results are on [[Testing-Documentation]]. Deployment architecture is described on [[Design-Documentation]]. The status table records this increment rather than changing the product commitments above.

@@ -1,12 +1,10 @@
 # My Little Chef — Design Documentation
 
-**Team 15 · Iteration 2 implementation candidate · 2026-10-20 · version 0.4**
-
-This page describes the integrated Android/server design for Iteration 2. The implementation candidate is verified on its feature branch and is not yet merged into main.
+**Team 15 · Iteration 3 · 2026-10-22 · version 0.5**
 
 **Languages:** [[English|Design-Documentation]] · [[한국어|Design-Documentation-ko]]
 
-The Korean companion reflects the same Iteration 2 checkpoint (version 0.4). Major changes are recorded below; earlier versions remain available in Wiki history.
+The Android app uses ingredient names for recipe recommendations. Photo recognition runs through the server; the separate ID-based recipe revision service remains available to API callers. This design describes source [`1962267`](https://github.com/snuhcs-course/swpp-2026-project-team-15/tree/19622674c5f0bef9fa14ae57cf98386f94a95293) deployed to Oracle ARM on 2026-10-22.
 
 ## Document Revision History
 
@@ -16,57 +14,146 @@ The Korean companion reflects the same Iteration 2 checkpoint (version 0.4). Maj
 | 0.2 | 2026-10-07 | Incorporated the Android prototype, recipe database, and TA feedback; separated current components from the proposed integration. |
 | 0.3 | 2026-10-09 | Refined the architecture, data model, draft interfaces, technology choices, and integration limits. |
 | 0.4 | 2026-10-20 | Implemented app/server integration, versioned catalog, AI outcome handling, current source/deployment boundary |
+| 0.5 | 2026-10-22 | Documented the restored name-based Android flow, separate ID revision API, deployed Oracle/PostgreSQL stack, and current schema. |
 
 ## 1. System Architecture
 
-![Integrated architecture](images/architecture-iter2.svg)
+```mermaid
+flowchart LR
+    subgraph Phone[Android client]
+        UI[Jetpack Compose screens] --> VM[ViewModels]
+        VM --> LR[User / Fridge repositories]
+        LR <--> DS[(Preferences DataStore)]
+        VM --> NET[Retrofit / OkHttp]
+        CAM[CameraX / gallery] --> UP[IngredientAnalyzer / upload preparation]
+        UP --> NET
+    end
+    subgraph Oracle[Oracle ARM VM]
+        subgraph Docker[Docker Compose]
+            NG[nginx :80] --> API[Uvicorn / FastAPI :8000]
+            API --> DB[(PostgreSQL 17)]
+            API --> ID[ID recommendation service]
+            ID --> DB
+            IMP[Dataset importer] --> DB
+        end
+    end
+    NET -->|HTTP · analyze / names recommend| NG
+    CALLER[Separate ID API caller] -->|HTTP · recommendations| NG
+    API -->|HTTPS · vision| OR[OpenRouter]
+    ID -->|HTTPS · revision| OR
+```
 
-The Android app runs on a USB phone and FastAPI on the laptop; adb reverse maps phone localhost8000 to the server. Android uses Kotlin, Compose, CameraX, ViewModels, Retrofit/OkHttp/Gson and Hyeokjun's DataStore repositories. Backend uses uv, FastAPI/Pydantic, SQLModel/SQLite, google-genai and Suhyeon's filtering/revision modules. pytest/pytest-cov/ruff, JUnit/AndroidX/JaCoCo and pre-commit support development. python-dotenv is a development dependency for the existing experiment CLI and explicit live checker. minSdk26/target36/compile37 and Java11 source compatibility remain unchanged. The entry environment supplies JDK21; the existing Gradle daemon criteria select/provision JDK25.
+The Kotlin app uses Compose for UI, ViewModels for screen state, CameraX for capture, and Retrofit/OkHttp/Gson for transport. User and fridge repositories persist preferences through DataStore. `AppNavHost` creates the local repositories and the original `RecipeViewModel`; there is no client-side ingredient catalog or ID mapping layer.
 
-Original UI/domain/repositories and author attribution are preserved. New integration modules sit at the canonical-ID, transport and presentation boundaries rather than replacing the original filtering/revision algorithms. Legacy MyLittleChefApi and its tests remain supported; app navigation explicitly injects the new RecipeSource. No fallback silently switches failed new requests to the old staple policy.
+On the VM, nginx forwards requests to Uvicorn/FastAPI. PostgreSQL holds recipe source data; OpenRouter is configured for image recognition and server-side revision. The app calls `/analyze` and `/recipes/recommend`. `/recipes/recommendations` accepts IDs independently and is not wired into the current app UI.
 
-## 2. Data and APIs
+Source: [Android navigation](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/android/app/src/main/java/com/example/mylittlechef/navigation/AppNavHost.kt), [API client](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/android/app/src/main/java/com/example/mylittlechef/data/remote/MyLittleChefApi.kt), [application factory](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/app/main.py), [Compose](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/compose.yaml).
 
-![Database relationships](images/database-iter2.svg)
+## 2. Runtime Data Model
 
-Recipe has metadata and text servings/cooking_time; RecipeStep holds ordered source instructions/tips; RecipeIngredient preserves repeated ingredient IDs with quantity/type/original labels. Tool/allergen associations are empty. DataStore keeps names/profile/onboarding/favorite IDs; canonical IDs are resolved against the active server catalog instead of being permanently guessed from old IDs.
+```mermaid
+erDiagram
+    recipe ||--o{ recipe_step : has
+    recipe ||--o{ recipe_ingredient : uses
+    ingredient ||--o{ recipe_ingredient : appears_in
+    recipe ||--o{ recipe_cooking_tool : requires
+    cooking_tool ||--o{ recipe_cooking_tool : linked_by
+    ingredient ||--o{ ingredient_allergen : contains
+    allergen ||--o{ ingredient_allergen : linked_by
+    recipe {
+        int recipe_id PK
+        string name
+        text description
+        string cuisine_type
+        string category
+        string cooking_time
+        string calories
+        string servings
+        string difficulty
+    }
+    recipe_step {
+        int step_id PK
+        int recipe_id FK
+        int step_number
+        text instruction
+        text tip
+    }
+    ingredient {
+        int ingredient_id PK
+        string name UK
+    }
+    recipe_ingredient {
+        int recipe_ingredient_id PK
+        int recipe_id FK
+        int ingredient_id FK
+        string quantity_text
+        string ingredient_type_code
+        string ingredient_type
+        string original_name
+    }
+    cooking_tool {
+        int tool_id PK
+        string name
+    }
+    recipe_cooking_tool {
+        int recipe_id PK,FK
+        int tool_id PK,FK
+    }
+    allergen {
+        int allergen_id PK
+        string name
+    }
+    ingredient_allergen {
+        int ingredient_id PK,FK
+        int allergen_id PK,FK
+    }
+```
 
-The new private bundle contains 537 recipes/2870 steps/560 ingredients/5933 relationships. The old701-item runtime is preserved separately. Shared ingredient IDs change meaning, including old204=된장 versus new204=물. The importer/schema for the new bundle removes source URL/step image URL columns. Data rights are not established for redistribution; no private CSV/DB/results are committed. An immutable imported DB is used while serving.
+This diagram follows the eight recipe tables. `recipe_ingredient` preserves individual source rows, including repeated ingredient IDs, quantities, and type/original labels. `recipe_step` retains ordered instructions and optional tips. Servings, cooking time, calories, and quantities are source text rather than normalized numerical measurements. Tool and allergen relationships exist in the schema; the current dataset has no populated associations for these features.
 
-The API supports photo analysis, versioned ingredient lookup, integrated recommendations and favorite-original restoration. See [[API Reference|API-Reference]] for usage order, generated endpoint/model contracts and the distinction from the legacy name-based endpoint.
+The deployed dataset contains 537 recipes, 560 ingredients, 5,933 recipe-ingredient rows, and 2,870 steps. Dataset files are supplied separately from code and images. PostgreSQL uses a named volume; the API reads sources while the importer handles explicit dataset replacement. With no `DATABASE_URL`, local development uses a separate read-only SQLite file.
 
-The client resolves exact trimmed case-insensitive names, then the existing 달걀→계란 alias only if there is no exact match. Unknown or ambiguous names stay unmapped and are disclosed. It sends X-Ingredient-Catalog; a changed catalog returns409 before revision. Water must actually have the expected meaning. The hash detects catalog differences, not data provenance, schema completeness or cooking safety.
+DataStore holds nickname, tools, allergies, onboarding state, fridge names, and favorite recipe IDs. Recommendation objects live in the ViewModel's `seen` map. After a process restart, saved favorite IDs become displayable when their recipe objects are seen again; the app does not fetch originals by ID.
 
-## 3. Algorithms and AI
+Source: [SQL schema](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/db/schema.sql), [DB engine](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/app/database.py), [local repositories](https://github.com/snuhcs-course/swpp-2026-project-team-15/tree/19622674c5f0bef9fa14ae57cf98386f94a95293/android/app/src/main/java/com/example/mylittlechef/data/local), [RecipeViewModel](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/android/app/src/main/java/com/example/mylittlechef/viewmodel/RecipeViewModel.kt).
 
-Suhyeon's policy selects candidates with general matches≥2 or main match≥1. Filtering counts exclude water and resolved seasonings from numerator/denominator; only water is assumed available. No automatic old ten-seasoning assumption or server synonym equivalence is added. Android recommended order uses missing_count, descending matched_count, then recipe ID. Hyeokjun's other sort modes are reused with the filtering count; the full list of absent ingredients remains separate.
+## 3. Request Flows and Algorithms
 
-Vision mock chooses a recorded response by image hash. Configured Gemini recognition is distinct from that fixture. The app prepares photos to a maximum dimension 2048px, retains selected EXIF and removes GPS; the server forwards the received content. Sample image-token observations do not imply universal constant cost.
+| Flow | Current behavior |
+| --- | --- |
+| Photo recognition | The app prepares a photo and posts multipart `image` to `/analyze`. The server returns ingredient candidates; the user confirms or edits them before local fridge storage. |
+| App recipe recommendation | `/recipes/recommend` accepts names, expands the existing synonyms/prepared forms, and assumes the ten configured staples. It requires at least one fridge ingredient, limits missing ingredients, and ranks by missing count, descending fridge matches, then recipe ID. No LLM revision runs on this route. |
+| Server ID recommendation | `/recipes/recommendations` accepts registered ingredient IDs. The contributor policy uses general matches ≥2 or main matches ≥1, excludes water/resolved seasonings from filtering counts, and assumes only water. Up to three candidates by default, five maximum, receive sequential revision attempts. |
+| AI results | The server ID response keeps originals and per-candidate `revised`, `refused`, `failed`, or `not_attempted` states. These are API outcomes, not current app screens. |
 
-Revision uses the original provider interface, prompt/schema and bounded sequential plan. Gemini can use the existing key/model through the documented compatibility endpoint, without replacing the adapter. Default mock revision is a labeled refusal. revised/refused/failed/not_attempted and individual/shared failures remain distinct, including within HTTP200. Structural validation is not semantic repair or allergy/food-safety verification.
+The app's recommended sort preserves server order. Cooking-time and fewest-missing modes use the original client sorter. Profile tools/allergies are stored locally and are not sent in the current recommendation request. Source and AI output parsing preserve structure; neither establishes cooking safety or allergy suitability.
 
-## 4. State, concurrency and presentation
+Photo resizing targets a maximum side of 2048 pixels. Resized JPEGs copy selected capture metadata without GPS; small or undecodable images retain original bytes. Mock vision replays a matching fixture; mock revision returns a labeled refusal. Live provider/model selection is explicit server configuration.
 
-The new recommendation client uses read 210seconds/call 240seconds, accommodating default three sequential 60-second calls with transport headroom; automatic transport retry is disabled. Refresh cancels the old coroutine, rethrows cancellation and uses a generation guard so older responses cannot replace current inventory results. This cannot guarantee cancellation of synchronous server/provider work; automatic paid retries are not used.
+Source: [name-based query](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/app/recipes/service.py), [naming/staples](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/app/recipes/constants.py), [ID policy](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/app/recipes/policy.py), [revision service](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/app/recipes/recommendations.py), [photo preparation](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/android/app/src/main/java/com/example/mylittlechef/data/UploadImage.kt).
 
-Loading, empty, unmapped names and transport/server errors are distinct. The existing design is retained, adding only explanatory states, retry and original/suggestion selection. Original text quantities/servings/tips remain readable. Favorites restore source originals without rerunning AI; previous suggestions are not promised after restart. Tools/allergies and reliable serving conversion remain limitations rather than fabricated capabilities.
+## 4. State and Execution
 
-## 5. Design decisions and current limits
+Refreshing recommendations cancels the previous coroutine and starts a name-based request. The original `runCatching` path converts failures to an empty list; it has no generation counter or separate recommendation-error state. `seen` retains recipe objects during the ViewModel lifetime. Current detail screens display the existing recipe model rather than a server original/suggestion selector.
 
-Client-server keeps secrets off the APK and permits provider replacement. Versioned runtime mapping preserves the name-based repository and prevents known ID mixing. Separate adapters retain existing contributor interfaces/tests. Explicit source/suggestion views avoid silently substituting AI output for original instructions.
+Retrofit methods are `suspend`; file reading and photo preparation use `Dispatchers.IO`. Backend routes are synchronous `def`, so FastAPI runs them in its threadpool. Each ID recommendation loads a source snapshot, closes the DB session, and then performs external AI calls sequentially. One API worker does not mean all requests are processed serially.
 
-Allergy/tool filtering, authoritative one-serving conversion and source URLs remain unavailable. A structural AI response does not establish semantic correctness or cooking safety. The runtime archive can run independently with an external matching DB; actual cloud/beta deployment is not established by these checks. Test plans, commands and measured results are on [[Testing-Documentation]].
+The app client uses a 60-second read timeout. nginx allows 30 seconds between upstream reads on the name route and 210 seconds on recognition/ID revision routes. The ID adapter's default per-call timeout is 60 seconds; maximum-five sequential attempts need their own end-to-end budget. They are not part of the current app recommendation call.
 
-## Source and deployment boundary
+## 5. Deployment and Decisions
 
-Android's Gradle root is android/. Both API clients use BuildConfig.SERVER_BASE_URL, configured with -PserverBaseUrl=<https://your-api.example/> (trailing slash required), defaulting to USB localhost. Runtime API/filtering/revision code remains under server/. Feature exploration and benchmarks live in root research/; automatic assertions live under server/tests/, with an explicit non-collected live check in tests/manual. Existing research package names are retained for contributor compatibility. Root research supports future topic prototypes and comparison baselines; adopted features move into the product implementation with regression tests.
+| Decision | Reason and boundary |
+| --- | --- |
+| Local personal state; server recipe sources | Keeps the current app's persistence behavior while sharing one source dataset. No server account synchronization is implemented. |
+| Two recommendation contracts | Preserves the contributor name-based app and the independently implemented ID/revision core with their distinct policies. |
+| PostgreSQL deployment; SQLite development | Shares the repository boundary while keeping deployment persistence outside the API image. |
+| Server-owned AI providers | Keeps credentials outside the APK and allows explicit mock/live selection. |
+| Locked runtime image and exact revision deployment | `uv.lock` defines dependencies; CI checks server, Android, and ARM runtime. CD uses the successful main-push SHA and readiness checks. |
 
-Dependency definitions are centralized in server/pyproject.toml and uv.lock; the old partial requirements.txt was removed. scripts/package_server.py selects only48 committed runtime files, vision mock fixtures, dependency/config metadata and instructions, recording source/file hashes. It excludes tests, research, credentials and recipe data. Install the extracted server with uv sync --locked --no-dev and provide the matching imported DB separately. This artifact does not include Docker/nginx/cloud provisioning.
+The deployed development endpoint uses HTTP port 80. Only nginx publishes a host port; API/DB communicate on the Compose network. Debug/cloudTest permit the configured development address. Release distribution requires a domain/TLS configuration and an explicit HTTPS endpoint.
 
-## Implementation reference
+`/health` checks API liveness. `/ready` loads a nonempty complete recipe source through `load_catalog([], 204)` and checks the assumed water ID exists; PG import separately validates its water name. Dataset reset takes a backup and replaces tables transactionally. Code/image rollback and dataset restoration are separate operations.
 
-Source: [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/11), commit `236a6055e87f472056b6976ff2fdf987a03431b2`. This feature branch is verified but not merged into main.
+Deployment checks for `1962267` confirmed liveness, readiness, and the name-based recommendation route; that deployment did not reset the DB or make paid AI calls. See [[Testing Documentation|Testing-Documentation]] for measured scope, [[API Reference|API-Reference]] for contracts, and [[Research Records|Research-Records]] for earlier experiments.
 
-## Supporting records
-
-[[Research Records|Research-Records]] preserves historical alternatives and prototype findings. The data model and decisions above describe the currently adopted implementation; [[Testing Documentation|Testing-Documentation]] records verification against requirements.
+Source: [Dockerfile](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/Dockerfile), [nginx](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/deploy/nginx.conf), [deployment guide](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/deploy/README.md), [CD workflow](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/.github/workflows/deploy.yml), [dataset importer](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/19622674c5f0bef9fa14ae57cf98386f94a95293/server/db/postgres.py).

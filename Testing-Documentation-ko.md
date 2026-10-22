@@ -1,126 +1,155 @@
 # My Little Chef — 테스트 문서
 
-**Team 15 · Iteration 2 구현 후보 · 2026-10-20 · v0.2**
-
 **언어:** [[English|Testing-Documentation]] · [[한국어|Testing-Documentation-ko]]
+
+**Team 15 · Iteration 3 후보 · 2026-10-22 · v0.3**
 
 ## 개정 이력
 
-| 버전 | 날짜 | 주요 변경 |
+| 버전 | 날짜 | 변경 |
 | --- | --- | --- |
-| 0.1 | 2026-10-20 | 별도 테스트 문서·실제 통합 검증 결과 |
-| 0.2 | 2026-10-20 | 책임/계획/결과와 향후 평가 구분; 같은 기준의 한국어 설명 |
+| 0.1–0.2 | 2026-10-20 | Iteration 2 방법·목표·통합 실측과 향후 평가 계획 |
+| 0.3 | 2026-10-22 | 팀원 앱 동작 복원, PostgreSQL/OpenRouter/배포 검증, 현행·과거 결과 구분 |
 
-## 1. 테스트 책임과 실행 시점
+## 1. 범위·책임·일정
 
-### 계획
+현재 후보는 [1962267](https://github.com/snuhcs-course/swpp-2026-project-team-15/tree/19622674c5f0bef9fa14ae57cf98386f94a95293), main 대상 [PR #12](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/12)이며 PR은 열려 있다. 이 후보를 Oracle ARM 개발 서버에 배포했다. PR 병합에 따른 main 자동 배포는 아직 실행하지 않았다.
 
-대상은 Android와 서버의 Iteration2 feature 후보이며 병합된 main의 결과가 아니다. 계층별 테스트 유지 담당과 client 수치 목표는 팀 확인이 부족하다. 작성자 이력을 합의된 유지 담당으로 대체하거나 사후 목표를 만들지 않는다.
+권혁준의 `88d3380`과 그 조상 `1edadc0`·`546c3a7`의 저장/정렬 동작, 안수현의 `89fc8ba` 서버 필터링/수정 구현을 유지한다. 앱은 원래 이름 기반 `POST /recipes/recommend`를 사용하며 기존 서버 ID 기반 수정 API도 남아 있다. 추가했던 catalog/source API, 버전 헤더, 원본/AI 통합 화면과 서버 즐겨찾기 복원은 제거했으므로 현행 검증 항목으로 쓰지 않는다.
 
-### 현재 실행과 남은 결정
+| 계획 항목 | 상태 |
+| --- | --- |
+| 계층별 테스트 유지 담당 | 팀 확인 대기 |
+| Client 계층 수치 coverage 목표 | 사전 합의 목표 미확인·확정 대기 |
+| Required check 강제 / hosted 기기 검사 주기 | 팀 결정 대기 |
+| AI 평가 세트 동결·첫 결과 | Iteration 3 마감 대상·미완료 |
+| 최소5개 UAT 스토리·절차 동결 | Iteration 3 마감 대상·미완료 |
+| UAT 수행·결과 | Iteration 4 예정 |
+| Alpha/beta 평가 | Iteration 5 예정 |
 
-CI는 PR/main push에서 서버와 Android 검사를 실행한다. 기기 검사는 로컬이다. required-check 강제·hosted UI 주기 실행·기능 작성자의 테스트 책임 정책은 이번 측정만으로 확정하지 않는다.
+작성 이력을 장기 유지 담당 합의로 대체하지 않는다. 과거 coverage 목표·실측은 4절에 보존하며 현재 결과에 맞춰 목표를 사후 설정하지 않는다.
 
-## 2. 단위·통합 테스트
+## 2. 현행 단위·통합 검사
 
-### 계획
+### 방법과 측정 범위
 
-서버는 pytest/TestClient·임시 SQLite·mock provider·fake transport를, Android는 JUnit/Gson/coroutines-test·임시 DataStore를, 기기는 AndroidX/Compose를 사용한다. 일반 검증에서 외부 AI를 격리한다. 서버 coverage는 app/recipe_filtering/recipe_revision이며 연구 runner·importer utility·지원 코드·생성/platform/외부 의존은 runtime coverage에서 제외한다. 해당 회귀 테스트는 별도로 실행한다. 자동 Python 검증은 server/tests, 명시적 live checker는 자동 수집하지 않는 tests/manual이다.
+서버는 pytest/TestClient, 임시 SQLite, fake HTTP/provider transport와 폐기 가능한 PostgreSQL 17을 사용한다. Android JVM은 JUnit/Gson/coroutine test·임시 DataStore, 기기는 AndroidX/Compose를 사용한다. 일반 검증에는 유료 AI 호출이 없다.
 
-기존 API/인식·Android 저장/정렬·filtering/revision 작성 이력을 보존하되 모든 통합 테스트의 장기 유지 담당이 합의됐다고 쓰지 않는다.
+CI는 PR 및 main/feature push에서 서버 lint/format·보호 참조 검사·pytest/coverage, Android lint/JVM/coverage/APK, native ARM 테스트·이미지 import를 실행한다. 기기 검사는 로컬이다. PostgreSQL 통합 검사는 CI server job에서 실행하며 로컬에 TEST_DATABASE_URL이 없으면 skip한다.
 
-#### 재현
+서버 coverage 분모는 `app`, `recipe_filtering`, `recipe_revision`이다. 연구 runner·DB importer·script·테스트 지원 코드는 이 분모 밖이지만 해당 회귀 검사는 실행한다. JVM coverage는 UI 수용성 측정이 아니다. 연구 도구는 서버 핵심을 재사용하고 runtime image에 포함하지 않는다. 기존 contributor 테스트28개와 보호 요구사항의 기록된 해시는 그대로 유지했다.
 
-uv/Python>=3.12, 진입 JDK21, Android SDK37과 기존 daemon criteria의 JDK25가 필요하다. 사용 기기는 S22/Android14/API34다. 실제 통합 flow는 별도 비공개560재료 DB가 필요하며 문서에 재배포하지 않는다. 일반 검증은 양 provider mock·빈 key를 사용한다.
+### 결과 — 후보1962267, 2026-10-22
+
+| 검사 | 결과 |
+| --- | --- |
+| Push CI | [39695064797](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/39695064797): server/Android/ARM 성공 |
+| PR CI | [39695070254](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/39695070254): server/Android/ARM 성공 |
+| PostgreSQL 포함 Python | 193 tests +106 subtests 통과 |
+| PostgreSQL 없는 로컬 Python | 192 통과·1 skip +106 subtests; skip 항목은 별도 임시 PostgreSQL 17에서 통과 |
+| Android JVM | 23개 통과; lint·debug/cloudTest APK 빌드 성공 |
+| S22 / Android14 / API34 | 7개 통과·opt-in 유료 cloud 검사1개 skip; 실패/오류0 |
+| 기존 구현 보존 | 테스트28개와 보호 요구사항 해시 불변 |
+| 개발 서버 배포 후보 | /health·/ready 200, 이름 API 추천 응답, 제거한 catalog/source 404 |
+
+기기7개는 upload 전처리3개, 정렬 메뉴3개, mock 사진→확인한 이름→기존 추천/상세1개다. `.cloudtest` 격리 패키지를 사용해 원래 앱·데이터를 보존했다. 유료 cloud 검사는 skip했으므로 이 후보의 새로운 live 모델 품질 결과는 없다.
+
+### 현행 coverage 실측
+
+Push CI [39695064797](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/39695064797)의 `server-reports` Cobertura XML과 `android-reports` JaCoCo HTML에서 확인했다. Android는 instruction 비율 열이 아닌 line counter로 계산했다.
+
+| 현재 범위 | 실측 |
+| --- | --- |
+| 서버 runtime lines | 851/871 = 97.70% |
+| 서버 runtime branches | 200/218 = 91.74% |
+| 서버 lines+branches 결합 | 1051/1089 = 96.51% |
+| Android JVM 전체 lines | 218/2495 = 8.74% |
+| Android domain lines | 39/40 = 97.50% |
+| Android local repository lines | 48/52 = 92.31% |
+| Android ViewModel lines | 77/87 = 88.51% |
+
+앱 복원·인프라 추가로 분모가 바뀌었으므로 4절과의 차이만으로 품질 회귀를 단정하지 않는다. 이 결과에서 client 수치 목표를 새로 만들지 않는다. CI JUnit의 성공 기록299개는193 tests+106 subtests다.
+
+현재 CI 보고서(1962267). coverage.py의 결합 표시97%는 반올림 값이며, Android JaCoCo의 instruction 비율은 위 line 비율과 다르다.
+
+![Current server coverage](images/coverage-server-iter3.png)
+
+![Current Android JVM coverage](images/coverage-android-iter3.png)
+
+### 실행 시나리오 연결
+
+| 동작 | 현행 근거 |
+| --- | --- |
+| 사진 크기·방향·GPS 전처리, 잘못된 입력 | 기존 UploadImageTest·UploadImageSizeTest·vision tests |
+| 확인한 이름→기존 이름 API→상세 표시 | IntegratedBackendFlowTest, server tests/recipes/test_app_flow.py |
+| 냉장고·프로필·즐겨찾기 ID 저장, 정렬·ViewModel 연결 | 기존 repository/domain/ViewModel tests·RepositoryReopenTest; 원래 즐겨찾기 동작 유지 |
+| 서버 ID 필터링·수정 상태·오류 scope | 기존 recipes·experiments/revision tests |
+| PostgreSQL init·재초기화 거절·reset·rollback·readiness | test_cloud.py와 폐기 가능한 PostgreSQL |
+| 데이터 교체 전후 snapshot | test_cloud.py의 REPEATABLE READ 검사 |
+| OpenRouter payload·정제된 오류 | test_cloud.py fake transport와 기존 revision adapter tests |
+| 로컬 launcher·격리 앱 endpoint/install 연결 | 실제 shell/importer와 fake 도구를 쓰는 test_demo_launcher.py·test_demo_endpoint.py |
+| APK 선택·격리 패키지·설치 명령 | fake 플랫폼 도구를 쓰는 test_android_install.py |
+
+플랫폼 도구 대역 검사는 실제 휴대폰을 조작하지 않는다. 위 S22 결과가 별도 기기 근거다. 과거 reset/rollback·live provider probe는 당시 revision의 기록이다. 이번 후보 배포는 readiness와 기존 API 동작을 확인했으며 운영 dataset reset이나 유료 AI 호출을 새로 수행하지 않았다.
+
+### 저장소 루트에서 재현
+
+uv/Python>=3.12, 진입 JDK21, Android SDK37과 기존 JDK25 daemon criteria가 필요하다. 기기/backend flow에는 호환 비공개 DB가 필요하다.
 
 ```sh
 (cd server && uv sync --locked)
 uv run --project server --locked pre-commit run --all-files
 (cd server && uv run --locked pytest --cov --cov-report=term-missing --cov-report=xml --cov-report=html --junitxml=test-results.xml)
-(cd android && sh ./gradlew --no-configuration-cache --no-build-cache lintDebug testDebugUnitTest createDebugUnitTestCoverageReport assembleDebug)
-# README대로 호환 DB와 mock backend 및 adb reverse를 준비한 뒤:
-(cd android && sh ./gradlew --no-configuration-cache --no-build-cache connectedDebugAndroidTest)
+(cd android && sh ./gradlew lintDebug testDebugUnitTest createDebugUnitTestCoverageReport assembleDebug assembleCloudTest)
+# 별도 mock backend·호환 DB·adb reverse tcp:8000 tcp:8000 준비 후:
+(cd android && sh ./gradlew -PcloudDeviceTest -PserverBaseUrl=http://127.0.0.1:8000/ -Pandroid.testInstrumentationRunnerArguments.notClass=com.example.mylittlechef.ExampleInstrumentedTest connectedCloudTestAndroidTest)
 ```
 
-[실행 README](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/236a605/README.md)의 import/launcher와 mock/live 구분을 따른다.
+TEST_DATABASE_URL에는 폐기 가능한 DB만 사용한다. 통합 fixture가 recipe 표를 재생성한다. 원래 패키지명을 검사하는 기존 ExampleInstrumentedTest만 격리 패키지에서 제외한다. Opt-in 유료 검사는 명시적으로 켜지 않으면 skip한다. [현재 README](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/1962267/README.md)와 [배포 방법](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/1962267/deploy/README.md)을 따른다.
 
-### 결과 — 2026-10-20
+## 3. AI 평가·수용성 평가·beta
 
-#### 목표와 실제
+### AI 모듈 — Iteration 3
 
-기존 vision/API90%·wiring60%와 개인 통합80% 목표를 보존한다. client 수치는 제공된 과거 계획에 목표가 없어 결과에 맞춘 목표 달성을 주장하지 않는다. 전체 JVM line coverage는 UI 수용성을 측정하지 않는다.
+정식 평가는 미완료다. 최소30개 case, reference/판정법과 threshold를 결과 측정 전에 동결하고 모델/설정/prompt/source 버전, 첫 실측과 지표별 실패 분석을 기록해야 한다. Iteration 3 마감 대상이며 탐색 표본·mock 회귀·live 성공1건으로 대체하지 않는다. 과거 상세 연구는 [[Research Records|Research-Records]]에 연결한다.
 
-| 범위 | 기록된 목표 | 실제 |
+Vision mock은 기록 후보 replay, revision mock은 표시된 거절이다. 구조 parsing 성공은 재료 준수·수정 의미·조리/알레르기 안전 검증이 아니다. 현재 기기 결과로 AI 정확도를 주장하지 않는다.
+
+### 수용성 평가 — Iteration 3 계획 / Iteration 4 결과
+
+계획은 미완료다. Iteration 3 마감까지 최소5개 사용자 스토리, 수용 시나리오, tester 절차와 UAT 방법을 선택·동결해야 한다. 원래 요구사항을 기준으로 사용한다. 독립 UAT 결과는 없다. 사용자 flow 촬영·기존 프로필 수동 데모·mock 기기 검사는 통합 검증이며 독립 UAT가 아니다.
+
+### Alpha/beta — Iteration 5
+
+Alpha 평가·우선순위 수정·외부 beta 기간/참가자/telemetry/정성 피드백은 Iteration 5 작업이다. 완료된 연구를 주장하지 않으며 수행 시 tested release·날짜·참가자·결과·issue/수정 링크를 기록한다. 개발 cloud 배포는 이미 되어 있지만 배포 자체가 beta 평가를 충족하지 않는다.
+
+<details>
+<summary>과거 Iteration2 결과와 coverage 이미지</summary>
+
+## 4. 과거 Iteration 2 통합 결과 — 236a605, 2026-10-20
+
+아래는 이후 제거한 기능·테스트를 포함하는 과거 구현의 측정이다. 복원한 현재 앱의 결과가 아니다. 측정 당시 PR11은 열려 있었고 이후 병합됐다. 현재 열린 후보는 PR12다.
+
+| 과거 범위 | 기록된 목표 | 실측 |
 | --- | --- | --- |
-| Vision/API | 90% 기존 초안 | statement/branch 결합98.37% |
-| Server wiring | 60% 기존 초안 | 결합93.59% |
-| Runtime 전체 | 80% 개인 통합 계획 | 결합98%;932/944 lines(98.73%);187/198 branches(94.44%) |
-| Android 전체 JVM | 사전 수치 목표 미확인 | line13.66%;34 tests 통과 |
-| Android domain/local repositories | 사전 수치 목표 미확인 | line97.50%/92.31% |
-| Recipe adapter/ViewModels | 사전 수치 목표 미확인 | line81.74%/87.69% |
+| Vision/API | 기존 초안90% | statement/branch 결합98.37% |
+| Server wiring | 기존 초안60% | 결합93.59% |
+| Runtime app/filtering/revision | 개인 통합 계획80% | 결합98%;932/944 lines(98.73%);187/198 branches(94.44%) |
+| Android 전체 JVM | 사전 합의 수치 미확인 | line13.66%;34 tests |
+| Android domain/local repositories | 사전 합의 수치 미확인 | line97.50%/92.31% |
+| Recipe adapter/ViewModels | 사전 합의 수치 미확인 | line81.74%/87.69% |
 | 연결 기기 | 핵심 scenario 결과 | 10개 통과 |
 
-![서버 coverage](images/coverage-server-integrated.png)
+![Iteration 2 서버 coverage](images/coverage-server-integrated.png)
 
-![Android JVM coverage](images/coverage-android-integrated.png)
+![Iteration 2 Android coverage](images/coverage-android-integrated.png)
 
-GitHub fresh clone236a605에서 기존 설정/DB/APK를 복사하지 않고 새 환경·DB import·debug APK를 만들었다. 도구/의존 cache는 재사용했다. 서버181 tests+106 subtests, JVM34, 기기10개 통과, 실패/오류/skip0개다. Android lint/assemble도 통과했고87 tasks 중49 executed/38 up-to-date였으며 build/configuration cache를 끄고 실제 테스트 task를 실행했다.
+Fresh clone236a605는 이전 설정/DB/APK를 복사하지 않고 새 환경·DB·APK를 만들었으며 도구/의존 cache는 재사용했다. 서버181+106 subtests, JVM34, 기기10개가 실패/오류/skip 없이 통과했다. Lint/assemble 통과, cache 비활성화 상태87 tasks 중49 executed/38 up-to-date였다. 두 번째 작업공간 반복 검증은 서버/Android/runtime만 실행하고 기기는 조작하지 않았다.
 
-두 번째 작업공간 fresh clone의 백그라운드 검증은 서버/pre-commit/Android lint/JVM/coverage/assemble 및 runtime smoke를 통과했다. 이 반복은 기기를 조작하지 않았으므로 기기10개를 새로 실행한 결과가 아니다.
+[과거 CI39295503207](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/39295503207)의 두 job이 성공했다. JUnit287개 성공 기록은181 tests+106 subtests다. Runtime48파일 해시는 로컬 artifact와 일치했고 manifest checkout은 feature가 아닌 test-merge6e47a214였다.
 
-[CI](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/39295503207)의 서버/Android 모두 성공했다. 내려받은 JUnit287개 성공 기록은181 tests+106 subtest records다. CI runtime48파일의 해시는 로컬 검증 압축물과 같으며, manifest의 checkout은 feature236a605가 아닌 GitHub test-merge6e47a214다.
+과거 시나리오에는 catalog 매핑/버전·서버 즐겨찾기 복원·옛 응답 차단·원본/AI 토글이 포함됐다(RecipeContractTest, RecipeFlowTest, RecipeDetailFlowTest, test_catalog_flow.py). 이 추가 기능·테스트는 현행이 아니다. 당시 같은 빌드 수동 flow는 기존 프로필을 사용하고 원래 DataStore를 복원했으며 신규 사용자 UAT가 아니었다.
 
-#### 실행 근거와 요구 연결
+이전999c79a의 importer 경로 누락 실패는8ed22b3에서 명시적 경로와 launcher 회귀로 수정했다. 새 UI assertion의 정확 텍스트 일치 문제도 수정 후 재검증했다. Contributor 테스트는 보존했다. 당시 Starlette/httpx·SQLite ResourceWarning·DataStore JVM Unsafe 경고가 남았으며 최종 fresh 서버는40 warnings였다. Mock/fresh/CI 유료 호출은0이고 과거 live smoke는 의미·식품 안전 검증이 아니었다.
 
-| 동작 | 근거 |
-| --- | --- |
-| 후보→확인→catalog→추천→원본; US02/03/04/05 | test_catalog_flow.py, RecipeContractTest, IntegratedBackendFlowTest |
-| 미상/중복/모호한 이름·catalog mismatch | resolver/mismatch/no-provider tests |
-| 추가·제거·중복 제거·저장/재개방; US01/03/06 | 기존 repository tests, RepositoryReopenTest |
-| 새로고침·정렬·오류·재시도·원본 복원; US04/06 | RecipeFlowTest; 원본 조회는 AI 호출 없음 |
-| 취소·옛 응답 차단; NFR05/06 | deferred-response/generation-guard tests |
-| 원본/제안 선택·거절·공유/개별 실패; US05/NFR03 | RecipeDetailFlowTest, 기존 revision tests |
-| 사진 크기/EXIF·빈/오류 인식 | 기존 upload/provider/router tests |
-| launcher CSV/DB 경로·멱등 실행 | test_demo_launcher.py의 실제 shell/importer 회귀 |
-
-동일 빌드 수동 flow에서 합성 갤러리 사진 선택, 후보 수정·저장, 미상 이름 안내, 정렬, 원본/AI 상태, 프로세스 재시작 후 즐겨찾기 원본 복원을 확인했다. 기존 프로필/재고를 사용해 신규 사용자 UAT가 아니며 원래 DataStore를 byte 단위로 복원했다.
-
-#### 발견한 실패와 한계
-
-이전 fresh clone999c79a는 launcher의 importer 경로 인자 누락으로 실패했다. 8ed22b3에서 명시적 CSV/DB 인자와 실제 shell 회귀를 추가했다. 새 UI assertion의 정확 일치/부분 문자열 혼동은 전체 기대 문구로 수정하고 다시 실행했다. 기존 테스트를 약화·삭제·skip하지 않았다.
-
-Starlette/httpx deprecation과 SQLite ResourceWarning이 남아 있다(최종 fresh 서버40 warnings; finalization에 따라 수 변동). DataStore의 JVM Unsafe 경고도 숨기지 않았다. 최종 mock/fresh/CI는 외부 AI 호출0이다. 이전 무료 quota live smoke는 의미·식품 안전 검증이 아니다. mock replay/거절은 실제 모델 정확도 평가가 아니며 도구/알레르기·1인분 환산·출처 URL·독립 UAT/alpha/beta는 미완성이다.
-
-## 3. AI 모듈 평가 — Iteration 3부터
-
-### 계획
-
-최소30개 동결 case, 적절한 reference/판정법, 결과 전 commit한 threshold, 모델/설정/prompt/version과 지표별 실패 분석이 필요하다. 기존 탐색 표본을 사후에 이 formal set으로 부르지 않는다.
-
-### 결과
-
-최종 통합 검사는 mock이므로 의미 정확도를 확정하지 않는다. [[Research Records|Research-Records]]의 역사적 비교는 별도다. formal 결과는 목표·실측·판정을 여기에 요약하고 상세 분석을 링크한다.
-
-## 4. 수용성 평가 — Iteration 3 계획/4 결과
-
-### 계획
-
-Iteration3에 최소5개 사용자 스토리·AC·tester procedure와 UAT 방법을 선택·동결해야 한다. 원래 스토리와 AC는 이번에 바꾸지 않았다.
-
-### 결과
-
-독립 UAT는 수행하지 않았다. 기기/수동 통합 확인을 독립 사용자 평가로 대신하지 않는다.
-
-## 5. Beta 평가 — Iteration 5
-
-### 계획
-
-Alpha·중요 문제 수정·외부 beta의 기간/참여자/telemetry/정성 피드백 계획은 해당 시점에 완성해야 한다.
-
-### 결과
-
-완료된 alpha/beta·cloud 배포를 주장하지 않는다. 실제 tested release/기간/참가자/결과/issue·수정 링크를 남겨야 한다.
-
-## 소스 기준
-
-영문과 같은 PR11 feature commit `236a6055e87f472056b6976ff2fdf987a03431b2`, main 미병합 기준이다. 기존 client88d3380/backend1edadc0, recipe89fc8ba는 조상이며 기존 테스트·보호 요구사항의 원래 해시를 유지했다.
+</details>
