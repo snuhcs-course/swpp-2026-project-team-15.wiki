@@ -36,7 +36,7 @@ unimplemented product requirements and the [[Iteration 2 checkpoint|Iteration-2-
 ## AI collaboration reports
 
 - [[Iteration 1|AI-Collaboration-Report-Iteration-1]] — team report and linked contributor input records.
-- Iteration 2 team report: not supplied for publication.
+- [[Iteration 2|AI-Collaboration-Report-Iteration-2]] — team report and linked contributor input records.
 - Iteration 3 team report: prepare at iteration close.
 
 ## Resources
