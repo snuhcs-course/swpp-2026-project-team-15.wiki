@@ -90,3 +90,34 @@ Source: Iteration 1 PM's summary of the TA meeting and team follow-up. Items mar
 5. Keep the schedule, decision log, and Wiki aligned as these choices are resolved.
 
 Source: [Iteration1 meeting summaries](https://github.com/snuhcs-course/swpp-2026-project-team-15/tree/a27bf0a/docs/meetings).
+
+## Scrum — 2026-10-14
+
+### Progress
+
+- **Hyeokjun:** Working locally on the frontend and backend. Ingredient records will store ingredient type/name only, without expiration dates. User profile persistence is in progress.
+- **Soohyun:** Ran Filtering and Revision locally. Depending on the source data, Filtering sometimes returned too many or too few recipes. The team may need to clean or select source records and rerun the experiments. After adding a dish-identity constraint to the Revision prompt, revisions appeared to work without changing the identity of the dish.
+- **Jaehyuk:** Working locally through an existing branch.
+
+### Discussion and decisions
+
+The team discussed whether users should enter basic items individually, including essentials such as knives, cooking oil, and water. The decision was to assume essential items are available and let users select commonly owned ingredients and seasonings from a checklist during onboarding. The team also proposed a client-side suggestion screen when the same missing ingredient appears in at least a certain number of recipes, with a message such as “Buy this ingredient to make this dish.” The threshold remained to be set.
+
+## Midterm presentation — 2026-10-21
+
+### Professor feedback and team response
+
+- **How will the team ultimately judge whether a recipe is feasible to cook?** The current direction accepts recipes that seem reasonable from a cooking perspective, but a larger body of data may be needed to establish success and failure criteria.
+- **Will success be based on human experience? How will the criteria be established?** This remained an open question for further evaluation.
+- **How should onboarding photo capture work?** Student A was considering burst capture rather than taking photos one by one. The system currently checks whether an ingredient is present, not its quantity. For packaged items, the proposed approach was to focus on the label and contents; common pantry items could instead be confirmed when the app starts. Burst capture for items deep inside the fridge was discussed as a convenience with known limitations.
+- The professor emphasized making the process as easy to operate as possible.
+
+## TA meeting — 2026-10-21
+
+### Questions and discussion
+
+- **Is typing the easiest input method?** The response emphasized wanting to improve recognition quality.
+- The group discussed that first-time setup is the hardest; later additions are usually one item at a time. Showing likely ingredients as a checklist could make initial setup easier.
+- Photo recognition may be more useful when adding new ingredients later than during initial onboarding. For bulk first-time setup, text input or a checklist of common ingredients may be more suitable.
+- The current design includes seasonings and allows Revision to adapt recipes through ingredient substitution or omission.
+- A final note raised whether ingredient and dish images should be represented with icons; no decision was recorded.
