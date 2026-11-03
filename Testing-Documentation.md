@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 0.1–0.2 | 2026-10-20 | Iteration 2 methods, targets, measured integration results and future evaluation plan |
 | 0.3 | 2026-10-22 | Restored contributor app behavior; PostgreSQL/OpenRouter/deployment checks; current results separated from historical integration results |
+| 0.4 | 2026-11-03 | AI module evaluation record for the revision feature; vision evaluation still open |
 
 ## 1. Scope, responsibility and schedule
 
@@ -22,7 +23,7 @@ The app retains Hyeokjun's `88d3380` behavior, including `1edadc0` and `546c3a7`
 | Component test-maintenance owners | Pending team confirmation |
 | Client-layer numerical coverage targets | Pending; no prior agreed numerical targets confirmed |
 | Required-check enforcement / hosted device scheduling | Pending team decision |
-| Frozen AI evaluation and first results | Due in Iteration 3; incomplete |
+| Frozen AI evaluation and first results | Revision feature: recorded in section 3. Vision: incomplete |
 | At least five frozen UAT stories and procedure | Due in Iteration 3; incomplete |
 | UAT execution/results | Planned for Iteration 4 |
 | Alpha/beta evaluation | Planned for Iteration 5 |
@@ -112,6 +113,32 @@ Use only a disposable test database for TEST_DATABASE_URL: that integration fixt
 ### AI module evaluation — Iteration 3
 
 The required formal evaluation remains incomplete: freeze at least 30 cases, references/judgment method and thresholds before evaluating; record model/settings/prompt/source versions, first measured results and metric-specific failure analysis. Exploratory samples, mock regression tests and one successful live response are not substitutes for this study. Detailed historical research is indexed in [[Research Records|Research-Records]].
+
+#### Revision feature — evaluation record (2026-11-03)
+
+**Goal.** Original: freeze at least 30 cases, references/judgment method and thresholds before evaluating, and record the first measured results with failure analysis. Revised for this record: measure token cost and response reliability of the compact, checked revision request against the original full-row request, with ingredient availability as the only correctness check. Revised-recipe quality, cooking safety and allergies are not evaluated (no human review, no judge run). Vision evaluation is unchanged and still open.
+
+**Cases.** 72 generated cases (frozen before any run) and 60 held-out cases from a second seed with disjoint recipes. Each is one imported recipe and a single-person pantry in one of five strata: complete, seasoning missing, minor ingredient missing, dish-name ingredient missing, several missing (27 of 72 test cases and 17 of 60 held-out cases expect a refusal). Expected verdict: refuse when an ingredient named in the dish name is unavailable, otherwise revise. Assertions are automatic: ingredient ids against the available set, ingredient names still used in steps and tips, change-list consistency, step numbering, retained cooking steps; each checker was validated on inputs with known violations.
+
+**Thresholds** (fixed before results, relative to the original request): input tokens ≤ 0.60×; id violations not more than 5 points above; format errors and consistency issues not more than 3 points above; false refusals and false accepts not more than 5 points above; safety-step retention not more than 2 points below; rejection of revision attempts ≤ 10%; latency and cost not above the original.
+
+**Setup.** `google/gemini-2.5-flash-lite` through OpenRouter chat completions with structured outputs, temperature 0, two repeats per case, at most 4,096 completion tokens, compact-request prompt version 4, assumed seasonings = the ten in `assumed_seasonings.json`. Run through `recipe_revision.pipeline.revise_with_steps` with the default steps ("Default") and with the opt-in retry ("Default + retry"); "Before" is the request and check without the refusal and change-list steps. Commit: [cc5aa56](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/cc5aa56e2f6353960192649e30dbfc11a827fd4e). The case set, thresholds file and scoring scripts are not in the repository at this commit.
+
+| Metric | Threshold | Default, test | Default, held-out | + retry, test | + retry, held-out |
+| --- | --- | --- | --- | --- | --- |
+| Input tokens vs original (ratio of medians) | ≤ 0.60 | 0.655 fail | 0.666 fail | 0.699 fail | 0.697 fail |
+| Ids outside the available set, difference to original | ≤ +5 points | −71 pass | −74 pass | −71 pass | −74 pass |
+| Format errors / consistency issues, upper bound of difference | ≤ +3 points | fail (+8.7) | fail (+8.6) | fail (+6.9) | fail (+7.0) |
+| False refusal / false accept, upper bound of difference | ≤ +5 points | fail (+12.5) | fail (+18.2) | fail (+17.9) | fail (+25.6) |
+| Safety-step retention, lower bound of difference | ≥ −2 points | pass | pass | pass | pass |
+| Rejection of revision attempts | ≤ 10% | fail 17.1% | fail 17.8% | pass 5.3% | pass 8.6% |
+| Latency / cost vs original | ≤ 1.0 | pass (0.83 / 0.87) | pass (0.92 / 0.96) | pass (0.83 / 0.81) | pass (0.89 / 0.94) |
+
+Measured against the previous state (request and check only), the default steps cut model calls per request from 1.00 to 0.62 (test) and 0.72 (held-out), input tokens per request by 36% and 28%, and cost per request by 26% in both sets. False accepts fell from 11.1% and 23.5% to 0 because the refusal rule is the expected-verdict rule, so this is not independent evidence. Rejection of revision attempts stayed at 17%. The retry cut it to 5.3% and 8.6% and raised false refusals by 3.7 and 5.4 points.
+
+**Failure analysis.** Of 56 rejected answers among 340 stored revisions from the development, tuning, test and held-out sets, 50% add an ingredient row that is not available, usually a seasoning with an invented id, 43% only name an unavailable ingredient in the steps and 7% do both. Deleting the invented row is safe for only 14% of rejected answers because the steps usually mention it. After a retry (13 retried answers on the test set, 14 on the held-out set), 4 and 4 became a revision, 5 and 4 a refusal and 4 and 6 were rejected again. False refusals were 5.0% (test) and 8.1% (held-out) with the default steps. The check does not detect ingredient names that appear in steps but not in the recipe or inventory (one held-out case). Consistency issues, mostly ingredient changes or removals without a matching step edit, were not reduced.
+
+**Limits.** Cases are generated and not human-reviewed; the expected verdict follows the dish-name rule, not an independent judgment. One model, one run per setting, 72 + 60 cases, so intervals are wide. The 72-case set had been used for earlier comparisons; the held-out set is the cleaner check. No model-judge comparison was run.
 
 Vision mock replays recorded candidates; revision mock returns a labeled refusal. Structural parsing success does not establish ingredient compliance, semantic revision quality or cooking/allergy safety. Current device checks therefore make no AI accuracy claim.
 

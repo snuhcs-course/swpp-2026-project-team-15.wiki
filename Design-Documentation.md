@@ -15,6 +15,7 @@ The Android app uses ingredient names for recipe recommendations. Photo recognit
 | 0.3 | 2026-10-09 | Refined the architecture, data model, draft interfaces, technology choices, and integration limits. |
 | 0.4 | 2026-10-20 | Implemented app/server integration, versioned catalog, AI outcome handling, current source/deployment boundary |
 | 0.5 | 2026-10-22 | Documented the restored name-based Android flow, separate ID revision API, deployed Oracle/PostgreSQL stack, and current schema. |
+| 0.6 | 2026-11-03 | Revision flow: assumed seasoning list, compact request, availability check, refusal without a model call. |
 
 ## 1. System Architecture
 
@@ -123,7 +124,7 @@ Source: [SQL schema](https://github.com/snuhcs-course/swpp-2026-project-team-15/
 | --- | --- |
 | Photo recognition | The app prepares a photo and posts multipart `image` to `/analyze`. The server returns ingredient candidates; the user confirms or edits them before local fridge storage. |
 | App recipe recommendation | `/recipes/recommend` accepts names, expands the existing synonyms/prepared forms, and assumes the ten configured staples. It requires at least one fridge ingredient, limits missing ingredients, and ranks by missing count, descending fridge matches, then recipe ID. No LLM revision runs on this route. |
-| Server ID recommendation | `/recipes/recommendations` accepts registered ingredient IDs. The contributor policy uses general matches ≥2 or main matches ≥1, excludes water/resolved seasonings from filtering counts, and assumes only water. Up to three candidates by default, five maximum, receive sequential revision attempts. |
+| Server ID recommendation | `/recipes/recommendations` accepts registered ingredient IDs. The policy uses general matches ≥2 or main matches ≥1 and assumes water and ten configured seasonings (an editable list; other seasonings count like any ingredient). A candidate whose dish name contains an unavailable ingredient is refused in code. The others get a compact request that marks each source ingredient `owned`, `assumed` or `unavailable`, and a deterministic check rejects a revised recipe that uses an unavailable ingredient. Up to three candidates by default, five maximum, receive one attempt each, sequentially unless `RECIPE_REVISION_WORKERS` is set. |
 | AI results | The server ID response keeps originals and per-candidate `revised`, `refused`, `failed`, or `not_attempted` states. These are API outcomes, not current app screens. |
 
 The app's recommended sort preserves server order. Cooking-time and fewest-missing modes use the original client sorter. Profile tools/allergies are stored locally and are not sent in the current recommendation request. Source and AI output parsing preserve structure; neither establishes cooking safety or allergy suitability.
@@ -136,7 +137,7 @@ Source: [name-based query](https://github.com/snuhcs-course/swpp-2026-project-te
 
 Refreshing recommendations cancels the previous coroutine and starts a name-based request. The original `runCatching` path converts failures to an empty list; it has no generation counter or separate recommendation-error state. `seen` retains recipe objects during the ViewModel lifetime. Current detail screens display the existing recipe model rather than a server original/suggestion selector.
 
-Retrofit methods are `suspend`; file reading and photo preparation use `Dispatchers.IO`. Backend routes are synchronous `def`, so FastAPI runs them in its threadpool. Each ID recommendation loads a source snapshot, closes the DB session, and then performs external AI calls sequentially. One API worker does not mean all requests are processed serially.
+Retrofit methods are `suspend`; file reading and photo preparation use `Dispatchers.IO`. Backend routes are synchronous `def`, so FastAPI runs them in its threadpool. Each ID recommendation loads a source snapshot, closes the DB session, and then performs external AI calls (sequentially by default, concurrently with `RECIPE_REVISION_WORKERS`). One API worker does not mean all requests are processed serially.
 
 The app client uses a 60-second read timeout. nginx allows 30 seconds between upstream reads on the name route and 210 seconds on recognition/ID revision routes. The ID adapter's default per-call timeout is 60 seconds; maximum-five sequential attempts need their own end-to-end budget. They are not part of the current app recommendation call.
 

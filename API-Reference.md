@@ -11,6 +11,7 @@ The Android app uses photo recognition and name-based recipe recommendations. Th
 | Version | Date | Changes |
 | --- | --- | --- |
 | 0.5 | 2026-10-22 | Regenerated the deployed contract; documented the name-based app, separate ID API, readiness, and current runtime errors. Earlier reference revisions remain in Wiki history. |
+| 0.6 | 2026-11-03 | Documented the revision checks, the assumed seasonings in `assumed_ingredient_ids` and the revision settings of the ID recommendation API. |
 
 ## App usage
 
@@ -30,16 +31,16 @@ The original app cancels the previous refresh Job and converts request failures 
 
 `POST /recipes/recommendations` accepts `ingredient_ids` and optional `revision_limit` (default 3, range 1–5). IDs must be registered in the server's matching dataset; duplicates are removed. The current app does not call this endpoint. `/recipes/catalog`, `/recipes/source/{recipe_id}`, and `X-Ingredient-Catalog` are not part of the current API.
 
-This policy assumes only water, excludes water/resolved seasonings from filtering counts, and selects candidates with general matches ≥2 or main matches ≥1. It returns all filtered candidates and attempts bounded, sequential revision on selected candidates. Server array order is not a client display-sort contract.
+This policy assumes water and ten configured seasonings, listed in `assumed_ingredient_ids`; every other ingredient, including other seasonings, must be submitted. It selects candidates with general matches ≥2 or main matches ≥1 and returns all filtered candidates. Each selected candidate gets one revision attempt, sequentially by default. A candidate whose dish name contains an unavailable ingredient is refused without a model call. Server array order is not a client display-sort contract.
 
 | Revision state | Meaning |
 | --- | --- |
 | `revised` | A structured revision result was returned. |
-| `refused` | The model declined to produce a revision. |
-| `failed` | An attempted candidate failed; the response includes allowlisted error metadata. |
+| `refused` | The model declined, or the dish name contains an unavailable ingredient (decided without a model call). |
+| `failed` | An attempted candidate failed or its revised recipe used an unavailable ingredient; the response includes allowlisted error metadata. |
 | `not_attempted` | Outside the selection limit or skipped after a shared failure. |
 
-HTTP 200 can contain revision failures. Originals remain in the response. Structural parsing does not verify ingredient feasibility, source-reference semantics, allergies, or cooking safety. Individual failures allow later candidates to proceed; shared authentication/configuration/quota/provider failures stop the remaining plan. Automatic paid retries and silent mock fallback are not used. Mock vision replays a fixture; mock revision returns a labeled refusal.
+HTTP 200 can contain revision failures. Originals remain in the response. A revised recipe is rejected as `failed` (`response_format`, stage `revision`) when its ingredient list contains an unavailable ingredient or a step or tip still names one. The server does not verify source-reference semantics, allergies, or cooking safety. Individual failures allow later candidates to proceed; shared authentication/configuration/quota/provider failures stop the remaining plan. A retry after a rejected answer is an opt-in setting (off by default); silent mock fallback is not used. `RECIPE_REVISION_WORKERS`, `RECIPE_REVISION_PRESCREEN`, `RECIPE_REVISION_RETRY` and the seasoning list are described in the server README. Mock vision replays a fixture; mock revision returns a labeled refusal.
 
 ## Health and runtime errors
 
