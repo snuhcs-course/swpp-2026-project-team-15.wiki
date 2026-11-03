@@ -12,10 +12,11 @@ The Android app uses photo recognition and name-based recipe recommendations. Th
 | --- | --- | --- |
 | 0.5 | 2026-10-22 | Regenerated the deployed contract; documented the name-based app, separate ID API, readiness, and current runtime errors. Earlier reference revisions remain in Wiki history. |
 | 0.6 | 2026-11-03 | Documented the revision checks, the assumed seasonings in `assumed_ingredient_ids` and the revision settings of the ID recommendation API. |
+| 0.7 | 2026-11-03 | Documented `images` (2–15 views) on `POST /analyze`, its limits and error codes; regenerated the contract. |
 
 ## App usage
 
-1. Send a photo to `POST /analyze` as multipart field `image`. Review/edit returned candidates before storing confirmed names in the local fridge.
+1. Send a photo to `POST /analyze` as multipart field `image`, or 2–15 views of the same fridge as repeated fields `images` (the app's video mode sends the sharpest frames of a 5 s sweep). Several views are recognised in one model request and merged into one candidate list; the response shape is the same. Limits: 15 images and 15 MiB in total per request, 16 MiB per image; `image` and `images` cannot be combined. Review/edit returned candidates before storing confirmed names in the local fridge.
 2. Send those names to `POST /recipes/recommend`. The response contains recipe metadata, ingredient names, steps, missing names, and the server's assumed staples.
 3. Display the current recipe model and retain favorite IDs locally. Recipe objects are cached in the ViewModel's `seen` map; there is no automatic original-by-ID restoration after restart.
 
@@ -72,25 +73,28 @@ Development service: [Swagger UI](http://158.101.141.165/docs) · [OpenAPI JSON]
 
 This section is generated from FastAPI's declared OpenAPI schema, not translated by a language model.
 
-Source: `19622674c5f0bef9fa14ae57cf98386f94a95293`. OpenAPI `3.1.0`; app metadata version `0.1.0`.
+Source: `0cd7589c4e1528dd355fd9bcfbe88869b68feba3`. OpenAPI `3.1.0`; app metadata version `0.1.0`.
 
-Schema SHA-256: `e05ec2fc1a245617efe8c3fc02b0ad75fe18c7c5f569ef581ac1df0e3d6032c4`.
+Schema SHA-256: `49435f35baf32a1bd5ff5ddb525d55dccc5bf61fb563aa2df944fdd8f3c019f3`.
 
 Only declared responses appear below; see the runtime-error notes above for known declaration gaps.
 
 ### POST `/analyze`
 
-Detect ingredients in a photo
+Detect ingredients in a photo or in several views of the same fridge
 
 Return ingredient candidates for the user to confirm; nothing is saved to the fridge.
 
-Request body: `multipart/form-data`, required `true`, schema `Body_analyze_photo`.
+Send `image` (one photo) or `images` (2 to 15 views of the same fridge).
+
+Request body: `multipart/form-data`, required `false`, schema `Body_analyze_photo`.
 
 | Declared response | Description | Body schema |
 | --- | --- | --- |
 | 200 | Successful Response | application/json: AnalyzeResponse |
+| 413 | An image or the total upload is too large | application/json: ErrorResponse |
 | 415 | Not a JPEG, PNG, WebP, HEIC or HEIF image | application/json: ErrorResponse |
-| 422 | Validation Error | application/json: HTTPValidationError |
+| 422 | No image, empty image or too many images | application/json: ErrorResponse |
 | 502 | Recognition failed or returned bad output | application/json: ErrorResponse |
 | 503 | Recognition temporarily unavailable; retry | application/json: ErrorResponse |
 
@@ -109,6 +113,25 @@ Database and recipe readiness
 | Declared response | Description | Body schema |
 | --- | --- | --- |
 | 200 | Successful Response | application/json: object |
+
+### POST `/recipes/ingredient-suggestions`
+
+Suggest an ingredient that expands recipe options
+
+Request body: `application/json`, required `true`, schema `IngredientSuggestionRequest`.
+
+| Declared response | Description | Body schema |
+| --- | --- | --- |
+| 200 | Successful Response | application/json: IngredientSuggestionResponse |
+| 422 | Validation Error | application/json: HTTPValidationError |
+
+### GET `/recipes/ingredients`
+
+List known ingredient names
+
+| Declared response | Description | Body schema |
+| --- | --- | --- |
+| 200 | Successful Response | application/json: IngredientCatalogResponse |
 
 ### POST `/recipes/recommend`
 
@@ -153,7 +176,8 @@ Unconfirmed candidates: the user must review them before they enter the fridge.
 
 | Field | Required | Type | Constraints | Description |
 | --- | --- | --- | --- | --- |
-| image | yes | string | — | Fridge or pantry photo, sent unchanged |
+| image | no | string / null | — | Fridge or pantry photo, sent unchanged |
+| images | no | array&lt;string&gt; / null | — | 2 to 15 views of the same fridge, recognised in one request |
 
 ### ErrorResponse
 
@@ -182,6 +206,33 @@ Unconfirmed candidates: the user must review them before they enter the fridge.
 | confidence | yes | number | — | Highest model confidence among merged items, 0-1 |
 | name | yes | string | — | Generic ingredient name used for recipe matching |
 | raw_texts | yes | array&lt;string&gt; | — | Labels or descriptions seen in the photo |
+
+### IngredientCatalogResponse
+
+| Field | Required | Type | Constraints | Description |
+| --- | --- | --- | --- | --- |
+| names | yes | array&lt;string&gt; | — | — |
+
+### IngredientSuggestion
+
+| Field | Required | Type | Constraints | Description |
+| --- | --- | --- | --- | --- |
+| name | yes | string | — | — |
+| ready_recipe_count | yes | integer | — | — |
+| ready_recipe_names | yes | array&lt;string&gt; | — | — |
+| recipe_count | yes | integer | — | — |
+
+### IngredientSuggestionRequest
+
+| Field | Required | Type | Constraints | Description |
+| --- | --- | --- | --- | --- |
+| ingredients | yes | array&lt;string&gt; | — | Confirmed names in the user's fridge |
+
+### IngredientSuggestionResponse
+
+| Field | Required | Type | Constraints | Description |
+| --- | --- | --- | --- | --- |
+| suggestions | yes | array&lt;IngredientSuggestion&gt; | — | — |
 
 ### ModelResult
 

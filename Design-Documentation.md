@@ -16,6 +16,7 @@ The Android app uses ingredient names for recipe recommendations. Photo recognit
 | 0.4 | 2026-10-20 | Implemented app/server integration, versioned catalog, AI outcome handling, current source/deployment boundary |
 | 0.5 | 2026-10-22 | Documented the restored name-based Android flow, separate ID revision API, deployed Oracle/PostgreSQL stack, and current schema. |
 | 0.6 | 2026-11-03 | Revision flow: assumed seasoning list, compact request, availability check, refusal without a model call. |
+| 0.7 | 2026-11-03 | Video mode in the photo-recognition flow: several selected frames recognised in one request. |
 
 ## 1. System Architecture
 
@@ -122,7 +123,7 @@ Source: [SQL schema](https://github.com/snuhcs-course/swpp-2026-project-team-15/
 
 | Flow | Current behavior |
 | --- | --- |
-| Photo recognition | The app prepares a photo and posts multipart `image` to `/analyze`. The server returns ingredient candidates; the user confirms or edits them before local fridge storage. |
+| Photo recognition | The app prepares a photo and posts multipart `image` to `/analyze`. In video mode the capture screen records a 5 s sweep, keeps the sharpest frame of each of 10 time bins (blur gate at half the median sharpness), resizes them to 1024 px / JPEG 85 and posts them as repeated `images`; the server recognises all views in one model request. The server returns ingredient candidates; the user confirms or edits them before local fridge storage. |
 | App recipe recommendation | `/recipes/recommend` accepts names, expands the existing synonyms/prepared forms, and assumes the ten configured staples. It requires at least one fridge ingredient, limits missing ingredients, and ranks by missing count, descending fridge matches, then recipe ID. No LLM revision runs on this route. |
 | Server ID recommendation | `/recipes/recommendations` accepts registered ingredient IDs. The policy uses general matches ≥2 or main matches ≥1 and assumes water and ten configured seasonings (an editable list; other seasonings count like any ingredient). A candidate whose dish name contains an unavailable ingredient is refused in code. The others get a compact request that marks each source ingredient `owned`, `assumed` or `unavailable`, and a deterministic check rejects a revised recipe that uses an unavailable ingredient. Up to three candidates by default, five maximum, receive one attempt each, sequentially unless `RECIPE_REVISION_WORKERS` is set. |
 | AI results | The server ID response keeps originals and per-candidate `revised`, `refused`, `failed`, or `not_attempted` states. These are API outcomes, not current app screens. |

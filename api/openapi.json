@@ -21,15 +21,35 @@
       "Body_analyze_photo": {
         "properties": {
           "image": {
-            "contentMediaType": "application/octet-stream",
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Fridge or pantry photo, sent unchanged",
-            "title": "Image",
-            "type": "string"
+            "title": "Image"
+          },
+          "images": {
+            "anyOf": [
+              {
+                "items": {
+                  "contentMediaType": "application/octet-stream",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "2 to 15 views of the same fridge, recognised in one request",
+            "title": "Images"
           }
         },
-        "required": [
-          "image"
-        ],
         "title": "Body_analyze_photo",
         "type": "object"
       },
@@ -109,6 +129,86 @@
           "confidence"
         ],
         "title": "IngredientCandidate",
+        "type": "object"
+      },
+      "IngredientCatalogResponse": {
+        "properties": {
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Names",
+            "type": "array"
+          }
+        },
+        "required": [
+          "names"
+        ],
+        "title": "IngredientCatalogResponse",
+        "type": "object"
+      },
+      "IngredientSuggestion": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ready_recipe_count": {
+            "title": "Ready Recipe Count",
+            "type": "integer"
+          },
+          "ready_recipe_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ready Recipe Names",
+            "type": "array"
+          },
+          "recipe_count": {
+            "title": "Recipe Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "ready_recipe_count",
+          "recipe_count",
+          "ready_recipe_names"
+        ],
+        "title": "IngredientSuggestion",
+        "type": "object"
+      },
+      "IngredientSuggestionRequest": {
+        "properties": {
+          "ingredients": {
+            "description": "Confirmed names in the user's fridge",
+            "items": {
+              "type": "string"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ingredients"
+        ],
+        "title": "IngredientSuggestionRequest",
+        "type": "object"
+      },
+      "IngredientSuggestionResponse": {
+        "properties": {
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/IngredientSuggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "suggestions"
+        ],
+        "title": "IngredientSuggestionResponse",
         "type": "object"
       },
       "ModelResult": {
@@ -926,7 +1026,7 @@
   "paths": {
     "/analyze": {
       "post": {
-        "description": "Return ingredient candidates for the user to confirm; nothing is saved to the fridge.",
+        "description": "Return ingredient candidates for the user to confirm; nothing is saved to the fridge.\n\nSend `image` (one photo) or `images` (2 to 15 views of the same fridge).",
         "operationId": "analyze_photo",
         "requestBody": {
           "content": {
@@ -935,8 +1035,7 @@
                 "$ref": "#/components/schemas/Body_analyze_photo"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -948,6 +1047,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An image or the total upload is too large"
           },
           "415": {
             "content": {
@@ -963,11 +1072,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "No image, empty image or too many images"
           },
           "502": {
             "content": {
@@ -990,7 +1099,7 @@
             "description": "Recognition temporarily unavailable; retry"
           }
         },
-        "summary": "Detect ingredients in a photo",
+        "summary": "Detect ingredients in a photo or in several views of the same fridge",
         "tags": [
           "vision"
         ]
@@ -1043,6 +1152,68 @@
         "summary": "Database and recipe readiness",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/recipes/ingredient-suggestions": {
+      "post": {
+        "operationId": "ingredient_suggestions_recipes_ingredient_suggestions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngredientSuggestionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientSuggestionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Suggest an ingredient that expands recipe options",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/recipes/ingredients": {
+      "get": {
+        "operationId": "ingredient_names_recipes_ingredients_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientCatalogResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List known ingredient names",
+        "tags": [
+          "recipes"
         ]
       }
     },

@@ -37,7 +37,7 @@ this page records implemented UI. [Design](Design-Documentation) explains the AP
 | --- | --- |
 | 1. First launch | Enter a nickname, choose/skip tools and allergies, then finish onboarding. |
 | 2. Fridge | Use **재료 추가** to begin capture or manual entry. |
-| 3. Photo | Capture a photo or use the gallery icon. Grant camera permission when needed. |
+| 3. Photo | Capture a photo or use the gallery icon. Grant camera permission when needed. Choose **동영상** to sweep the fridge for 5 s; the sharpest frames are recognised together. |
 | 4. Review | Edit/remove/add candidates. **냉장고에 반영** saves; recognition alone does not. |
 | 5. Saved fridge | Confirmed names appear on the shelves and persist locally. |
 | 6. Recipes | Open **레시피**; the name-based API supplies results. Use the sort menu or save a recipe. |
