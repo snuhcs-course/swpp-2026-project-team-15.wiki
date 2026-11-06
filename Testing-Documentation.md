@@ -11,6 +11,7 @@
 | 0.1–0.2 | 2026-10-20 | Iteration 2 methods, targets, measured integration results and future evaluation plan |
 | 0.3 | 2026-10-22 | Restored contributor app behavior; PostgreSQL/OpenRouter/deployment checks; current results separated from historical integration results |
 | 0.4 | 2026-11-03 | AI module evaluation record for the revision feature; vision evaluation still open |
+| 0.5 | 2026-11-06 | Multi-frame vision evaluation record (method check) and the studies that left the app unchanged |
 
 ## 1. Scope, responsibility and schedule
 
@@ -23,7 +24,7 @@ The app retains Hyeokjun's `88d3380` behavior, including `1edadc0` and `546c3a7`
 | Component test-maintenance owners | Pending team confirmation |
 | Client-layer numerical coverage targets | Pending; no prior agreed numerical targets confirmed |
 | Required-check enforcement / hosted device scheduling | Pending team decision |
-| Frozen AI evaluation and first results | Revision feature: recorded in section 3. Vision: incomplete |
+| Frozen AI evaluation and first results | Revision feature and vision (multi-frame, below the required size): recorded in section 3 |
 | At least five frozen UAT stories and procedure | Due in Iteration 3; incomplete |
 | UAT execution/results | Planned for Iteration 4 |
 | Alpha/beta evaluation | Planned for Iteration 5 |
@@ -139,6 +140,42 @@ Measured against the previous state (request and check only), the default steps 
 **Failure analysis.** Of 56 rejected answers among 340 stored revisions from the development, tuning, test and held-out sets, 50% add an ingredient row that is not available, usually a seasoning with an invented id, 43% only name an unavailable ingredient in the steps and 7% do both. Deleting the invented row is safe for only 14% of rejected answers because the steps usually mention it. After a retry (13 retried answers on the test set, 14 on the held-out set), 4 and 4 became a revision, 5 and 4 a refusal and 4 and 6 were rejected again. False refusals were 5.0% (test) and 8.1% (held-out) with the default steps. The check does not detect ingredient names that appear in steps but not in the recipe or inventory (one held-out case). Consistency issues, mostly ingredient changes or removals without a matching step edit, were not reduced.
 
 **Limits.** Cases are generated and not human-reviewed; the expected verdict follows the dish-name rule, not an independent judgment. One model, one run per setting, 72 + 60 cases, so intervals are wide. The 72-case set had been used for earlier comparisons; the held-out set is the cleaner check. No model-judge comparison was run.
+
+#### Vision feature — multi-frame evaluation record (2026-11-04)
+
+**Status.** A method check, not the required formal evaluation: about two independent fridges, below the 30 cases the course asks for. It shows the tooling works and gives a direction, not an accuracy claim.
+
+**Question.** Does sending several frames from a short sweep recognise more ingredients than one photo, and which frame-selection rule is best?
+
+**Data.** Six sweep clips and eleven single photos of real fridges, not stored in the repository. The answer key (generic ingredient names per scene) was drafted by one reviewer with a model's help; uncertain items were checked and removed, the rest was not independently verified. Clips of the same fridge count as one unit.
+
+**Criteria** (fixed before results): recall ≥ 0.60; false recognition ≤ 0.30; mean fixes per scan ≤ 6; schema-valid ≥ 0.95. A rule beats another when the paired 95% interval excludes 0 and the difference is at least 0.10.
+
+**Setup.** `google/gemini-2.5-flash-lite` through OpenRouter, frames re-encoded to 1024 px, JPEG quality 85. One call per frame, names merged by union. The model counts a fixed 258 input tokens per image.
+
+| Rule | Recall | False recognition | Fixes per scan |
+| --- | --- | --- | --- |
+| One photo | 0.433 | 0.435 | 4.5 |
+| Evenly spaced frames | 0.600 | 0.775 | 12.3 |
+| Sharpest frame per time bin | 0.767 | 0.697 | 10.0 |
+| Overlap groups | 0.600 | 0.783 | 12.8 |
+| Overlap groups, stricter blur gate | 0.733 | 0.744 | 12.0 |
+| Dense (about 2.5 frames/s) | 0.633 | 0.782 | 13.2 |
+
+**Outcome against the criteria.** Several frames recognised more than one photo (overlap groups vs one photo: +0.18 recall, 95% interval +0.05 to +0.35, 3 wins, 0 losses, 3 ties over 6 clips). No rule met the false-recognition limit (0.74–0.78 against 0.30) and the ranking of the multi-frame rules was not stable; the answer key was drafted from nearly the same frames the time-bin rule selects, so that rule is not comparable. The result supports "more than one frame helps recall", not a choice of rule. The app uses the time-bin rule because overlap estimation failed for 62% of real frame pairs.
+
+**Phone timing** (one phone, camera covered, so speed and plumbing only). Analysing a live 1280×720 stream at 30 fps takes 14.5 ms per frame (median; 24.7 ms p95) with no dropped frames; recording a clip and decoding it afterwards takes 124–173 ms per frame.
+
+**Studies that left the app unchanged.** Each had its criteria fixed before the calls; all use the same six clips, so the same limits apply.
+
+| Study | Result | Decision |
+| --- | --- | --- |
+| Prompt sentence against invented items on blank frames | Blank input fixed (20/20 empty answers); on real clips recall 0.579 → 0.471, false recognition 0.341 → 0.455 | Not adopted |
+| Removing similar frames, or clustering them | No arm met the rule; the same arm moved by about 0.22 between frame sets, more than any difference between arms | Time bins kept |
+| Cluster first, then split by time | Recall −0.06 to −0.09 and false recognition +0.05 to +0.07 against time bins | Not adopted |
+| Embedding to map names to the recipe table | 77.0% of model names already match exactly or by synonym; no threshold kept wrong mappings at or below 2% | Not integrated |
+
+Tooling, key, criteria and studies: `research/experiments/capture/` and `research/experiments/name_mapping/` (merged in [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09)).
 
 Vision mock replays recorded candidates; revision mock returns a labeled refusal. Structural parsing success does not establish ingredient compliance, semantic revision quality or cooking/allergy safety. Current device checks therefore make no AI accuracy claim.
 
