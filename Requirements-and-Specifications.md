@@ -1,147 +1,295 @@
 # My Little Chef — Requirements and Specifications
 
-**Team 15 · Iteration 3 · 2026-10-22 · version 0.6**
+**Team 15 · Iteration 3 · 2026-11-06 · version 0.7**
 
 **Languages:** [[English|Requirements-and-Specifications]] · [[한국어|Requirements-and-Specifications-ko]]
 
-The Korean companion reflects the same Iteration3 checkpoint (version0.6). Product commitments remain separate from the implementation-status table.
-**Scope:** The requirements below describe the intended product. Current Iteration3 implementation and remaining gaps are stated separately; original stories/AC remain unchanged.
+The Korean companion reflects the same Iteration 3 requirements (version 0.7).
 
-**Implementation checkpoint:** 2026-10-22 · Iteration3 · source/deployed candidate `1962267`,
-[PR #12](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/12) (open).
-Existing user stories and acceptance criteria below are retained; current implementation is reported separately.
+**Scope:** The requirements below describe the intended product. Implementation and testing details are documented separately.
+
+**Implementation checkpoint:** 2026-11-06 · Iteration 3 · `main` at commit [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09).
 
 ## Document Revision History
 
-| Version | Date | Changes |
-| --- | --- | --- |
-| 0.1 | 2026-09-30 | Initial requirements based on the proposal and early research: target users, ingredient registration, and recipe recommendations. |
-| 0.2 | 2026-10-07 | Updated the scope using the Iteration 1 prototype, recipe data, and TA feedback on one-person meals and practical constraints. |
-| 0.3 | 2026-10-09 | Refined six mandatory user stories, candidate features, and the UI flow. |
-| 0.4 | 2026-10-20 | Integrated behavior and requirement/verification gaps; preserved original stories/AC |
-| 0.5 | 2026-10-20 | Clarified publication status, current source and illustrated UI behavior; no story/AC changes |
-| 0.6 | 2026-10-22 | Updated current implementation status, contributor user flow and Oracle deployment checkpoint; retained stories/AC |
+| Version | Date       | Changes                                                                                                                           |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 0.1     | 2026-09-30 | Initial requirements based on the proposal and early research: target users, ingredient registration, and recipe recommendations. |
+| 0.2     | 2026-10-07 | Updated the scope using the Iteration 1 prototype, recipe data, and TA feedback on one-person meals and practical constraints.    |
+| 0.3     | 2026-10-09 | Refined six mandatory user stories, candidate features, and the UI flow.                                                          |
+| 0.4     | 2026-10-20 | Integrated behavior and requirement/verification gaps; preserved original stories/AC                                              |
+| 0.5     | 2026-10-20 | Clarified publication status, current source and illustrated UI behavior; no story/AC changes                                     |
+| 0.6     | 2026-10-22 | Updated current implementation status, contributor user flow and Oracle deployment checkpoint; retained stories/AC                |
+| 0.7     | 2026-11-06 | Refined user stories and acceptance criteria; revised non-functional requirements; updated the UI flow.                           |
 
-## Project Abstract
+## 1. Project Abstract
 
-My Little Chef helps Korean students and other people living alone choose meals from food they have at home. Users photograph ingredients, review and correct the recognized candidates, and save confirmed names in a digital refrigerator. The app also stores a profile, cooking tools, allergy selections and favorite recipe identifiers locally. Its current Android implementation requests recipes using ingredient names and presents the contributor recipe list, detail and sorting screens. Photo recognition runs through a server provider, while ordinary development tests use recorded or controlled mock responses. The development service runs on Oracle ARM with nginx, FastAPI and PostgreSQL, keeping provider credentials outside the application. The completed product is intended to help beginners understand missing ingredients, available tools, allergy constraints and practical serving information before choosing a meal. These are product requirements, not a claim that every criterion is already implemented. Tool and allergen filtering, source attribution, dependable one-serving conversion and alternative-result behavior still require work or team decisions. A separate contributor server API supports ID-based filtering and recipe revision, but the current app does not use that API or show AI suggestions. The project evaluates implemented behavior through reproducible tests and will assess recognition quality and user acceptance against separately declared plans.
+My Little Chef helps Korean students and other people living alone choose meals from food they have at home.
+Users photograph ingredients or record short videos, review and correct the recognized candidates, and save confirmed names in a digital refrigerator.
+The app also stores a profile, cooking tools, allergy selections and favorite recipe identifiers locally.
+It recommends recipes based on available ingredients, identifies missing ingredients, and allows users to request AI-generated recipe adjustments while comparing them with the original recipes.
+Users can also receive suggestions for additional ingredients that would expand their recipe options.
+The completed product is intended to help beginners understand missing ingredients, available tools, allergy constraints and practical serving information before choosing a meal.
 
-## Customers and Use Context
+## 2. Customers and Use Context
 
 The general audience is anyone who wants meal ideas from food already at home. The primary users are Korean university students and other single-person households with small refrigerators, limited cooking tools, limited portions, and little cooking experience. A secondary user is someone who has an allergy restriction and needs the application to avoid unsupported safety claims.
 
 Two common occasions are: (1) deciding what to cook after opening the refrigerator, and (2) registering a few newly purchased ingredients without re-entering the entire inventory. The product should not require a perfect photograph or a complete inventory before the user can continue.
 
-## Competitive Landscape — retained October9 comparison
+## 3. Competitive Landscape — retained October9 comparison
 
-Samsung Food+ already describes photo-based ingredient scanning, a food list, recipe search using available ingredients, and AI recipe personalization. The Korean app Naenggo advertises photo or text ingredient input and AI recipe recommendations. My Little Chef therefore does **not** claim those individual features are new. Its intended focus is the combined decision: *Can a beginner living alone make this one-serving Korean meal now, with their confirmed ingredients, available cooking tools, and allergy restrictions?* The application should show the missing conditions and keep any adjustment separate from the source recipe. This is a proposed product direction, not a claim that these functions have already been implemented or that competitors cannot provide them.
+Samsung Food+ already describes photo-based ingredient scanning, a food list, recipe search using available ingredients, and AI recipe personalization. The Korean app Naenggo advertises photo or text ingredient input and AI recipe recommendations. My Little Chef therefore does **not** claim those individual features are new. Its intended focus is the combined decision: _Can a beginner living alone make this meal now, with their confirmed ingredients, available cooking tools, and allergy restrictions?_ The application should show the missing conditions and keep any adjustment separate from the source recipe. This is a proposed product direction, not a claim that these functions have already been implemented or that competitors cannot provide them.
 
-| User need | Samsung Food+ | Naenggo | My Little Chef requirement |
-| --- | --- | --- | --- |
-| Register ingredients from a photo | Documented | Advertised | Reviewable candidates plus manual correction |
-| Discover recipes from available food | Documented | Advertised | Rank meals by confirmed ingredients and missing essentials |
-| Account for limited cooking tools | Not assessed here | Not assessed here | Filter or clearly flag unavailable tools |
-| Show a practical one-serving source recipe | Not assessed here | Not assessed here | Provide one-serving quantities with source attribution |
-| Explain a constrained recipe adjustment | AI personalization documented; behavior differs by product | Not assessed here | Label changes and apply explicit safety restrictions |
+| User need                            | Samsung Food+                                              | Naenggo           | My Little Chef requirement                                                     |
+| ------------------------------------ | ---------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------ |
+| Register ingredients from a photo    | Documented                                                 | Advertised        | Reviewable candidates plus manual correction                                   |
+| Discover recipes from available food | Documented                                                 | Advertised        | Rank meals by confirmed ingredients and missing essentials                     |
+| Account for limited cooking tools    | Not assessed here                                          | Not assessed here | Filter or clearly flag unavailable tools                                       |
+| View detailed recipe information     | Not assessed here                                          | Not assessed here | Show ingredients, quantities, servings, cooking steps, and missing ingredients |
+| Review AI recipe adjustments         | AI personalization documented; behavior differs by product | Not assessed here | Clearly distinguish AI suggestions from original recipes                       |
 
 Sources: [Samsung Food+](https://samsungfood.com/food-plus/), [Samsung Food Help: ingredient-based search](https://support.samsungfood.com/hc/en-us/articles/30251599415956-How-to-Search-for-Recipes-Using-Your-Available-Ingredients), [Naenggo on Google Play](https://play.google.com/store/apps/details?id=com.naengo.app).
 
-## Functional Requirements
+## 4. Functional Requirements
 
-US-01 to US-06 are the team's proposed mandatory stories for the completed product. The Iteration 1 prototype does not yet satisfy every criterion. The course requires every mandatory story to be implemented by the end of the project, so the team should narrow any story it cannot commit to delivering.
+Five user stories (US-02, US-03, US-04, US-06, and US-08) are designated as key user stories and selected for User Acceptance Testing (UAT).
 
-### US-01 — Set cooking constraints
+### US-01 — Manage Cooking Constraints
 
-**As a** beginner cook, **I want** to save my cooking tools and allergy restrictions, **so that** recipe results reflect what I can safely make in my kitchen.
+**User Story**
 
-- **Given** a first-time user, **when** they finish onboarding with selected tools and allergies, **then** the application saves those selections and shows them when the profile is reopened.
-- **Given** a user changes a restriction, **when** they request recommendations again, **then** the new selection is used for those recommendations.
+**As** a beginner cook, **I want** to save and update information about my available cooking equipment and food allergies **so that** I can manage my cooking environment and dietary restrictions in the app.
 
-### US-02 — Review recognized ingredients
+**Acceptance Criteria**
 
-**As a** user with food in my refrigerator, **I want** to photograph several items and correct recognition results before saving them, **so that** incorrect detections do not silently affect my inventory.
+**AC1 — Save Initial Cooking Constraints**
 
-- **Given** a photograph has been analyzed, **when** candidate ingredients are returned, **then** the user can confirm, remove, or manually add items before saving.
-- **Given** recognition fails or returns no useful candidates, **when** the result screen appears, **then** the user can retry or enter an ingredient manually.
+- **Given** the user is going through onboarding for the first time
+- **When** the user selects their available cooking equipment and food allergies and completes onboarding
+- **Then** the selected information is saved and can be viewed in the user's profile.
 
-### US-03 — Maintain an available-ingredient list
+**AC2 — Update Cooking Constraints**
 
-**As a** user, **I want** to see and edit the ingredients I currently have, **so that** later recommendations use the corrected list.
+- **Given** the user has saved their cooking constraints
+- **When** the user changes their cooking equipment or food allergy information in their profile
+- **Then** the updated information is saved and persists.
 
-- **Given** confirmed ingredients, **when** the user saves them, **then** they appear in the digital refrigerator without unintended duplicate entries.
-- **Given** an ingredient is no longer available, **when** the user removes it, **then** subsequent recommendations no longer treat it as owned.
+---
 
-The refined proposal uses **availability** for the MVP. Tracking exact remaining amounts is an open requirement after the TA discussion; the team must decide how users would enter and update quantities before adding quantity-specific acceptance criteria.
+### US-02 — Review Recognized Ingredients [Key]
 
-### US-04 — Find feasible recipes
+**User Story**
 
-**As a** person living alone, **I want** recipe results to account for my ingredients, allergies, and cooking tools, **so that** the app does not present an unsuitable dish as immediately cookable.
+**As** a user with ingredients in my refrigerator, **I want** to recognize ingredients from photos or videos and review and correct the results before saving them **so that** incorrectly recognized ingredients are not added to my inventory.
 
-- **Given** confirmed ingredients and user constraints, **when** the user opens recommendations, **then** each result indicates whether it can be prepared now or which ingredients or tools are missing.
-- **Given** a known allergy conflict, **when** recommendations are produced, **then** the conflicting recipe is excluded from the safe candidate set.
-- **Given** no feasible recipe, **when** results are shown, **then** the app explains why and offers a way to revise the input or view recipes requiring additional ingredients.
+**Acceptance Criteria**
 
-### US-05 — Inspect a source-grounded one-serving recipe
+**AC1 — Review and Correct Recognition Results**
 
-**As a** beginner cook, **I want** to inspect a one-serving recipe with its source, amounts, steps, and missing items, **so that** I can decide whether to cook it.
+- **Given** ingredient recognition results have been returned from a photo or video capture
+- **When** the user reviews the recognition results
+- **Then** the user can remove incorrectly recognized ingredients, manually add missing ingredients, and save the finalized list.
 
-- **Given** a recipe result, **when** the user opens its details, **then** the original recipe source, ingredient list, instructions, serving information, and missing conditions are visible.
-- **Given** source amounts are not yet converted reliably to one serving, **when** the detail is displayed, **then** the app does not present an unverified conversion as authoritative.
+**AC2 — Handle Recognition Failure**
 
-### US-06 — Save and refresh recipe choices
+- **Given** ingredient recognition has failed or produced no valid results
+- **When** the recognition results are presented to the user
+- **Then** the user can retry recognition or manually enter ingredients.
 
-**As a** user, **I want** to save recipes and request another relevant result, **so that** I can continue looking when the first suggestion does not appeal to me.
+---
 
-- **Given** a recipe card, **when** the user saves or unsaves it, **then** its state is reflected in the favorites view.
-- **Given** several eligible recipes, **when** the user requests another suggestion, **then** the app presents a different eligible candidate while preserving the same safety and tool constraints. The ordering rule still needs a design decision.
+### US-03 — Manage Ingredient Inventory [Key]
 
-### Candidate feature — Understand proposed recipe adjustments
+**User Story**
 
-**As a** user missing an ingredient, **I want** any proposed substitution or serving adjustment clearly separated from the original recipe, **so that** I can judge the change before cooking.
+**As** a person living alone who frequently uses and restocks ingredients, **I want** to easily add and manage ingredients in my refrigerator **so that** I can receive recipe recommendations that reflect my actual inventory.
 
-- **Given** an adjustment is available, **when** the recipe detail opens, **then** the changed ingredient or amount is labeled as a suggestion and the original value remains visible.
-- **Given** an allergy-related ingredient, an essential ingredient without an approved substitute, or a food-safety-critical step, **when** an adjustment is considered, **then** the app does not apply an unsupported change.
+**Acceptance Criteria**
 
-This is not yet a mandatory user story. The allowed substitution list, whether an external AI model may propose a candidate, and the approval method remain design decisions. The product must not claim an unverified substitute is safe. A separate candidate is a suggestion that one additional ingredient would unlock more meals. A seasoning checklist for ingredients that photos cannot reliably reveal is also under consideration.
+**AC1 — Add Ingredients and Prevent Duplicates**
 
-## Non-functional Requirements
+- **Given** the user wants to add ingredients to their refrigerator inventory
+- **When** the user manually enters ingredients or reviews and saves recognition results
+- **Then** the ingredients appear in the inventory without unintended duplicates.
 
-| ID | Requirement | How the team will check it |
-| --- | --- | --- |
-| NFR-01 | Safety claims must be limited to ingredients with reliable allergen metadata. Unknown metadata must not be presented as verified safe. | Review recommendation outputs with known conflict and unknown-metadata cases. |
-| NFR-02 | Users must be able to correct recognition output before it changes their stored ingredient list. | Complete photo, correction, removal, and manual-entry flows. |
-| NFR-03 | Recipe details must preserve source attribution and distinguish original instructions from suggested changes. | Inspect every recipe-detail state in the curated set. |
-| NFR-04 | API credentials must stay on the server and must not be embedded in the Android application. | Review build configuration and network architecture. |
-| NFR-05 | The application must communicate loading, empty-result, and recoverable error states in plain language. | Exercise each state in an integrated build. |
-| NFR-06 | Photo-to-confirmation and recipe-result response times should be measured on the deployment setup; numerical targets will be set after a real-image baseline. | Record latency on representative devices and images in a later iteration. |
+**AC2 — Delete Ingredients and Reflect Changes in Recommendations**
 
-## User Interface Requirements
+- **Given** the user has ingredients registered in their refrigerator inventory
+- **When** the user selects one or more ingredients and confirms their deletion
+- **Then** the selected ingredients are removed from the inventory, and subsequent recipe recommendations reflect the updated ingredient list.
+
+**AC3 — Configure Commonly Available Ingredients**
+
+- **Given** the user is viewing the list of commonly available ingredients during onboarding or in their profile
+- **When** the user selects and saves the ingredients and seasonings they have
+- **Then** the selected information is reflected in their ingredient inventory.
+
+---
+
+### US-04 — Find Recipes Using Available Ingredients [Key]
+
+**User Story**
+
+**As** a person living alone, **I want** to receive recipe recommendations that use ingredients I currently have **so that** I can easily find meals that require few additional ingredients.
+
+**Acceptance Criteria**
+
+**AC1 — Recommend Recipes Based on Available Ingredients**
+
+- **Given** the user has registered ingredients in their refrigerator inventory
+- **When** the user requests recipe recommendations
+- **Then** the app displays a list of recipes that takes the user's available ingredients into account.
+
+**AC2 — Display Missing Ingredients**
+
+- **Given** a recommended recipe requires ingredients that the user does not have
+- **When** the user views the recommendation results
+- **Then** the app indicates which ingredients are missing from that recipe.
+
+---
+
+### US-05 — Find Recipes Based on Cooking Constraints
+
+**User Story**
+
+**As** a person with limited cooking equipment or food allergies, **I want** to receive recipe recommendations that take my cooking constraints into account **so that** I can identify recipes that do not fit my cooking environment or dietary restrictions.
+
+**Acceptance Criteria**
+
+**AC1 — Reflect Cooking Equipment Constraints**
+
+- **Given** the user has specified their available cooking equipment
+- **When** the user views recipe recommendations
+- **Then** the app indicates which recipes require cooking equipment the user does not have.
+
+**AC2 — Handle Food Allergy Conflicts**
+
+- **Given** the user has specified their food allergies
+- **When** the user requests recipe recommendations
+- **Then** the app excludes recipes with identified allergy conflicts based on the recipe data.
+
+---
+
+### US-06 — View Recipe Details [Key]
+
+**User Story**
+
+**As** a beginner cook, **I want** to view the required ingredients and quantities, cooking steps, and cooking requirements for a recipe **so that** I can determine whether I can prepare the dish and understand how to cook it.
+
+**Acceptance Criteria**
+
+**AC1 — Display Recipe Details**
+
+- **Given** the user is viewing recommended recipes
+- **When** the user opens a recipe's detail screen
+- **Then** the user can view the required ingredients and quantities, the recipe's specified number of servings, cooking steps, and missing ingredients.
+
+---
+
+### US-07 — Manage Favorite Recipes
+
+**User Story**
+
+**As** a beginner cook who wants to revisit recipes I like, **I want** to save recipes to my favorites and access them again **so that** I do not have to repeatedly search for recipes I have already found.
+
+**Acceptance Criteria**
+
+**AC1 — Add and Remove Favorites**
+
+- **Given** the user is viewing a recipe
+- **When** the user adds the recipe to favorites or removes it from favorites
+- **Then** the updated favorite status is reflected in the favorites list.
+
+**AC2 — Persist Favorite Recipes**
+
+- **Given** the user has saved one or more recipes to favorites
+- **When** the user closes and reopens the app
+- **Then** the previously saved recipes remain available in the favorites list.
+
+---
+
+### US-08 — Request and Review AI Recipe Suggestions [Key]
+
+**User Story**
+
+**As** a person living alone who wants to cook using only available ingredients, **I want** to review AI-suggested recipe adjustments **so that** I can explore possible cooking methods even when some ingredients are missing.
+
+**Acceptance Criteria**
+
+**AC1 — Request AI Recipe Suggestions**
+
+- **Given** the user is viewing a recipe
+- **When** the user requests an AI recipe suggestion
+- **Then** the app requests an AI suggestion based on the user's current inventory and indicates which recipe has received a generated suggestion.
+
+**AC2 — Compare Original Recipes and AI Suggestions**
+
+- **Given** a valid AI recipe suggestion has been returned
+- **When** the user opens the corresponding recipe's detail screen
+- **Then** the user can distinguish between the original recipe and the AI suggestion.
+
+**AC3 — Handle AI Suggestion Failure**
+
+- **Given** the user has requested an AI recipe suggestion
+- **When** the app cannot generate a valid suggestion
+- **Then** the app informs the user of the failure or unavailability and preserves the original recipe.
+
+---
+
+### US-09 — Discover Useful Ingredients to Add
+
+**User Story**
+
+**As** a person living alone who is unsure which ingredients to buy when grocery shopping, **I want** to know which additional ingredients would allow me to prepare more recipes **so that** I can choose versatile ingredients and avoid unnecessary purchases.
+
+**Acceptance Criteria**
+
+**AC1 — Recommend Additional Ingredients**
+
+- **Given** the user has registered ingredients in their refrigerator inventory
+- **When** the user requests additional ingredient recommendations
+- **Then** the app recommends ingredients the user does not currently have that would increase the number of recipes they could prepare if purchased, and displays the expected benefit of adding those ingredients.
+
+## 5. Non-functional Requirements
+
+| ID     | Category                      | Requirement                                                                                                                                             | How the team will check it                                                                                                                                            |
+| ------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NFR-01 | Safety                        | Safety claims must be limited to ingredients with reliable allergen metadata. Unknown metadata must not be presented as verified safe.                  | Review recommendation outputs with known conflict and unknown-metadata cases.                                                                                         |
+| NFR-02 | Transparency                  | AI-generated recipe adjustments must be clearly identified as suggestions rather than verified cooking instructions.                                    | Review AI-adjusted recipe displays to ensure suggested content is clearly labeled and does not imply verification.                                                    |
+| NFR-03 | Security                      | API credentials must stay on the server and must not be embedded in the Android application.                                                            | Review build configuration and network architecture.                                                                                                                  |
+| NFR-04 | Usability                     | The application must communicate loading, empty-result, and recoverable error states in plain language.                                                 | Exercise each state in an integrated build.                                                                                                                           |
+| NFR-05 | Performance (Latency)         | Photo-to-confirmation and recipe-result response times should meet numerical targets established after baseline measurements on the deployment setup.   | Record latency on representative devices and images and compare it against the established targets.                                                                   |
+| NFR-06 | Reliability (Fault Tolerance) | Failures in remote recognition or AI recipe-generation services must not prevent users from accessing their previously saved inventory and preferences. | Simulate network failures and server errors during recognition and AI recipe requests, then verify that previously saved inventory and preferences remain accessible. |
+
+## 6. User Interface Requirements
 
 The flow below summarizes intended transitions and failure paths. It is based on the current Android screen structure and [team Figma design](https://www.figma.com/design/bxDeYMiAzC9LY7oHNj2OQV/my-little-chef?t=4IKrs5VSkKNKfJMZ-1).
 
 ```mermaid
 flowchart LR
     A[Onboarding / Profile] --> B[Digital Fridge]
-    B --> C[Camera / Gallery]
+    B --> C[Camera / Video / Gallery]
     C --> D[Review Ingredient Candidates]
     D -->|Confirm and save| B
     D -->|Failure or no candidates| E[Retry / Manual Entry]
     E --> B
     B --> F[Recipe Results]
     F --> G[Recipe Detail]
-    F -->|Another result| F
+    F -->|Request AI Revision| F
     G --> H[Favorites]
+    B -->|Request Ingredient Suggestions| I[Ingredient Suggestions]
 ```
 
-| Screen | Allowed user input and action | Next screen or failure handling |
-| --- | --- | --- |
-| Onboarding/Profile | Nickname, cooking tools, allergies; save/edit | Digital refrigerator; show validation for invalid or missing required input |
-| Digital Refrigerator | View, add, remove confirmed ingredients; start capture | Camera/gallery or manual add; show empty-inventory guidance |
-| Camera/Gallery | Capture or choose an image; submit | Recognition review; show permission, upload, and analysis errors |
-| Recognition Review | Confirm, remove, or add ingredient candidates | Digital refrigerator; show retry/manual entry for zero candidates |
-| Recipe Results | Inspect labels, filter/sort, refresh, save | Recipe detail; show no-feasible-recipe explanation |
-| Recipe Detail | Read source, amounts, steps, missing items, adjustments | Back to results; clearly separate original and suggested content |
-| Favorites | Open or remove saved recipes | Recipe detail; show an empty-favorites state |
+| Screen               | Allowed user input and action                                                                | Next screen or failure handling                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Onboarding/Profile   | Nickname, cooking tools, allergies, commonly available ingredients and seasonings; save/edit | Digital refrigerator; show validation for invalid or missing required input               |
+| Digital Refrigerator | View, add, remove confirmed ingredients; start capture; request ingredient suggestions       | Camera/video/gallery or manual add; ingredient suggestions; show empty-inventory guidance |
+| Camera/Video/Gallery | Capture or choose an image, or record a video; submit                                        | Recognition review; show permission, upload, and analysis errors                          |
+| Recognition Review   | Confirm, remove, or add ingredient candidates                                                | Digital refrigerator; show retry/manual entry for zero candidates                         |
+| Recipe Results       | Inspect labels, filter/sort, request AI revision, save                                       | Recipe detail; show no-feasible-recipe explanation                                        |
+| Recipe Detail        | Read ingredients, amounts, servings, steps, missing items, adjustments                       | Back to results; clearly separate original and suggested content                          |
+| Favorites            | Open or remove saved recipes                                                                 | Recipe detail; show an empty-favorites state                                              |
 
 ### Current screens and transitions
 
@@ -149,21 +297,3 @@ flowchart LR
 implemented failure paths. The diagram above describes the intended product;
 remaining acceptance criteria are not represented as completed UI.
 Earlier Iteration2 integration sketches remain in [[Iteration-2-Implementation-Notes]].
-
-## Iteration3 implementation status
-
-| Requirement | Current implementation | Remaining scope |
-| --- | --- | --- |
-| US01 | Profile/tools/allergies persist in DataStore | Tools/allergies do not affect recipe filtering |
-| US02 | Photo candidates are reviewed/edited before save; manual entry is available | Real-model evaluation is separate from mock UI verification |
-| US03 | Ingredient names can be added, removed and persisted | Exact remaining quantities are not tracked |
-| US04 | Original name-based recommendation API and contributor sorting | No allergy/tool filtering; request failure and empty results are not distinct in the current ViewModel |
-| US05 | Original contributor recipe detail: name, time, ingredients and steps | No source URL or verified one-serving conversion; no AI suggestion screen |
-| US06 | Favorite IDs persist and recipes can be saved/unsaved | Recipe details depend on the session's seen cache; no server-source restoration or guaranteed different refresh candidate |
-| Candidate adjustment | Contributor ID/revision API remains available on the server | Not connected to the current app; no new product commitment is made here |
-| NFR01/03 | Source detail uses original app presentation | Allergen metadata, source attribution and serving guarantees remain incomplete |
-| NFR02/04 | Review before saving; provider credentials stay on the server | Verify actual permissions and network behavior in tests |
-| NFR05 | Recognition review has retry/manual paths | Recipe request errors are currently mapped to an empty list |
-| NFR06 | Oracle development endpoint and bounded transport settings | Numerical latency goals/measurements remain to be agreed and evaluated |
-
-Test mapping and results are on [[Testing-Documentation]]. Deployment architecture is described on [[Design-Documentation]]. The status table records this increment rather than changing the product commitments above.
