@@ -2,7 +2,7 @@
 
 **Languages:** [[English|Testing-Documentation]] · [[한국어|Testing-Documentation-ko]]
 
-**Team 15 · Iteration 3 candidate · 2026-11-06 · version 0.5**
+**Team 15 · Iteration 3 · 2026-11-06 · version 0.5**
 
 ## Revision history
 
@@ -157,6 +157,8 @@ Measured against the previous state (request and check only), the default steps 
 
 **Limits.** Cases are generated and not human-reviewed; the expected verdict follows the dish-name rule, not an independent judgment. One model, one run per setting, 72 + 60 cases, so intervals are wide. The 72-case set had been used for earlier comparisons; the held-out set is the cleaner check. No model-judge comparison was run.
 
+Reproduction instructions: [Revision evaluation README](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/41b2b7c7248894240d65974dbf8b2e06e65a5b09/research/experiments/revision_input/README.md).
+
 #### Vision feature — multi-frame evaluation record (2026-11-04)
 
 **Status.** A method check, not the required formal evaluation: about two independent fridges, below the 30 cases the course asks for. It shows the tooling works and gives a direction, not an accuracy claim.
@@ -194,6 +196,8 @@ Measured against the previous state (request and check only), the default steps 
 Tooling, key, criteria and studies: `research/experiments/capture/` and `research/experiments/name_mapping/` (merged in [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09)).
 
 Vision mock replays recorded candidates; revision mock returns a labeled refusal. Structural parsing success does not establish ingredient compliance, semantic revision quality or cooking/allergy safety. Current device checks therefore make no AI accuracy claim.
+
+Reproduction instructions: [Multi-frame recognition evaluation README](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/41b2b7c7248894240d65974dbf8b2e06e65a5b09/research/experiments/capture/recognition/README.md).
 
 ## 4. Acceptance Testing
 
