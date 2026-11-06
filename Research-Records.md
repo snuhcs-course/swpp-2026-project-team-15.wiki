@@ -9,6 +9,7 @@ Research records explain hypotheses, alternatives and evidence used to make desi
 | [[Pipeline-Candidate-Comparative-Evaluation]] | Iteration1 candidate comparison | Simulated-input diagnostics; not current real-photo product accuracy |
 | [[Vision-to-Recipe-Research-Design]] | Iteration1 research proposal | Historical alternatives and proposed workflow; not a deployment claim |
 | [[Recipe-Database]] | Iteration1 DB prototype and source preparation | Historical701-ingredient catalog; current integrated560-item catalog is described in Design Documentation |
+| Frame selection and name mapping studies (repository `research/experiments/capture/`, `research/experiments/name_mapping/`) | Iteration3 studies behind video mode | Screening-level: about two independent fridges; summary in [[Testing Documentation|Testing-Documentation]] section 3 |
 
 These three original records are preserved. Their dates, dataset assumptions and implementation state must be interpreted at their historical checkpoint.
 
