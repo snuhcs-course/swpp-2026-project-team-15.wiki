@@ -10,14 +10,14 @@ Source: team discussion summary, proposal documents, and dates supplied by the I
 
 ### Timeline
 
-| Date | Discussion and outcome |
-| --- | --- |
-| Sep 9 | Team organized and began project coordination. |
-| Sep 14 | Brainstormed everyday difficulties, especially the effort of deciding what to cook while living alone and using a small fridge. |
-| Sep 16 | Discussed candidate themes after the team presentation and chose to develop the cooking idea. |
-| Sep 17–18 | Prepared the first proposal. The product direction focused on using available ingredients to recommend practical recipes. |
-| Sep 21 | Prepared the team schedule and iteration work allocation. |
-| Sep 23 | Developed user stories and criteria to describe the ingredient-registration and recommendation flow. |
+| Date      | Discussion and outcome                                                                                                                                                     |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sep 9     | Team organized and began project coordination.                                                                                                                             |
+| Sep 14    | Brainstormed everyday difficulties, especially the effort of deciding what to cook while living alone and using a small fridge.                                            |
+| Sep 16    | Discussed candidate themes after the team presentation and chose to develop the cooking idea.                                                                              |
+| Sep 17–18 | Prepared the first proposal. The product direction focused on using available ingredients to recommend practical recipes.                                                  |
+| Sep 21    | Prepared the team schedule and iteration work allocation.                                                                                                                  |
+| Sep 23    | Developed user stories and criteria to describe the ingredient-registration and recommendation flow.                                                                       |
 | Sep 24–25 | Refined wireframes and final proposal. The [Figma canvas](https://www.figma.com/design/bxDeYMiAzC9LY7oHNj2OQV/my-little-chef?t=4IKrs5VSkKNKfJMZ-1) records the planned UI. |
 
 ### Decisions and questions carried forward
@@ -34,12 +34,12 @@ Source: team discussion summary, branch commits, recipe database Wiki, and dates
 
 ### Timeline
 
-| Date | Discussion and evidence |
-| --- | --- |
+| Date      | Discussion and evidence                                                                                                                                                                                               |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sep 27–30 | Explored recipe data and image-recognition approaches. The research branch later added candidate pipelines and a benchmark. The benchmark uses simulated ingredient mentions and is not a real-photo accuracy result. |
-| Oct 4 | Discussed the recipe DB structure. SQLite was chosen for local schema/import experiments; a server DB and ORM remain open. |
-| Oct 5 | Shared Android work in progress and recipe DB progress. The DB branch added schema, importer, and setup notes. |
-| Oct 6 | Shared the Android prototype, further recipe data progress, and server responsibilities. The Android screens use mock data; the server and client are not yet connected. |
+| Oct 4     | Discussed the recipe DB structure. SQLite was chosen for local schema/import experiments; a server DB and ORM remain open.                                                                                            |
+| Oct 5     | Shared Android work in progress and recipe DB progress. The DB branch added schema, importer, and setup notes.                                                                                                        |
+| Oct 6     | Shared the Android prototype, further recipe data progress, and server responsibilities. The Android screens use mock data; the server and client are not yet connected.                                              |
 
 ### Recipe data findings
 
@@ -71,15 +71,15 @@ Source: Iteration 1 PM's summary of the TA meeting and team follow-up. Items mar
 
 ### Team follow-up and proposed behavior
 
-| Topic | Discussion | State |
-| --- | --- | --- |
-| Serving size and tools | Curate recipes and quantities for one person; connect recipes to required cooking tools. | Iteration 2 data/product work |
-| Refresh | Offer another feasible recipe when a user dislikes a result, following the filtered order. | Proposal; ranking details open |
-| AI substitution | Consider limited ingredient and serving changes for similar ingredients; show when an unavailable ingredient would enable a recipe. The server would send the adapted result to the client. | Proposal; boundaries and validation open |
-| Server flow 1 | Receive a photo, analyze it, return candidate ingredient names for user confirmation. | Direction agreed; API pending |
-| Server flow 2 | Receive confirmed fridge contents and user constraints; return feasible recipes from the DB. | Direction agreed; API pending |
-| User profile | Include allergies, cooking tools, and ingredients as recommendation inputs. | Data contract pending |
-| Seasonings | Consider a checklist for commonly held seasonings that fridge photos may not reveal. | Option to evaluate |
+| Topic                  | Discussion                                                                                                                                                                                  | State                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Serving size and tools | Curate recipes and quantities for one person; connect recipes to required cooking tools.                                                                                                    | Iteration 2 data/product work            |
+| Refresh                | Offer another feasible recipe when a user dislikes a result, following the filtered order.                                                                                                  | Proposal; ranking details open           |
+| AI substitution        | Consider limited ingredient and serving changes for similar ingredients; show when an unavailable ingredient would enable a recipe. The server would send the adapted result to the client. | Proposal; boundaries and validation open |
+| Server flow 1          | Receive a photo, analyze it, return candidate ingredient names for user confirmation.                                                                                                       | Direction agreed; API pending            |
+| Server flow 2          | Receive confirmed fridge contents and user constraints; return feasible recipes from the DB.                                                                                                | Direction agreed; API pending            |
+| User profile           | Include allergies, cooking tools, and ingredients as recommendation inputs.                                                                                                                 | Data contract pending                    |
+| Seasonings             | Consider a checklist for commonly held seasonings that fridge photos may not reveal.                                                                                                        | Option to evaluate                       |
 
 ### Next actions
 
@@ -121,3 +121,52 @@ The team discussed whether users should enter basic items individually, includin
 - Photo recognition may be more useful when adding new ingredients later than during initial onboarding. For bulk first-time setup, text input or a checklist of common ingredients may be more suitable.
 - The current design includes seasonings and allows Revision to adapt recipes through ingredient substitution or omission.
 - A final note raised whether ingredient and dish images should be represented with icons; no decision was recorded.
+
+## Iteration 3 — 2026-10-26 to 2026-11-05
+
+### 10/26
+
+The team discussed the main tasks for Iteration 3: fridge ingredient deletion, recipe images and ingredient icons, improvements to AI recipe Revision, multi-ingredient photo recognition, and UI/UX improvements. Revision needed shorter prompts and a more efficient recipe input format, along with internal criteria and user evaluations to measure success. To address the limitations of single-photo recognition, the team also planned to explore burst capture or selecting frames from short videos.
+
+### 10/27–10/29
+
+The team attempted to obtain images for approximately 500 recipes using the Pixabay API, but stock image searches returned irrelevant results for some uncommon dishes. The team discussed excluding recipes unsuitable for students living alone and experimenting with AI-generated images when suitable images were unavailable for practical dishes. One proposal was to prioritize image support for 30–40 recipes aligned with the user persona and scenarios during Iteration 3.
+
+Drafts of shared AI collaboration guidelines and a PR template were also circulated. The team planned to check for conflicts with the existing `AGENTS.md` and `CLAUDE.md` files and consider GitHub AI review after confirming integration feasibility.
+
+### 10/30
+
+Implementation of ingredient deletion was reported, while the cooking-tool selection feature was retained because its removal had not been decided. The team chose to represent approximately 30 ingredient categories using monochrome line icons.
+
+The team proposed recording whether users completed a dish to collect feedback on Revision and allowing users to remove consumed ingredients after cooking. Bulk deletion of fridge ingredients was also considered. Before HE, the team noted the need to verify Android integration with `/recipes/recommendations` and provide understandable messages for errors such as rate limits.
+
+### 10/31
+
+The team discussed distinguishing original recipes from recipes eligible for AI Revision and showing AI suggestions only when explicitly requested by the user. Candidate selection and how to present previously generated revisions when users revisit recipes remained open until integration testing. The proposal at this stage involved selecting a specific recipe for revision; this was not a finalized implementation decision.
+
+Three initial app icon concepts were shared: a fridge, a fridge with a chef, and a chef. The final icon was left undecided.
+
+### 11/1–11/2
+
+The team shared a draft applying icons and colors to fridge ingredients using approximately 30 categories. Some icons did not exactly match individual ingredients, but the team planned to retain them initially because category and ingredient names would also be displayed, then reconsider them after HE feedback.
+
+Remaining tasks included Android Revision API integration and loading indicators, collection of photo and video recognition data, and further Revision improvements. External recipe data and dark-mode design refinements were mentioned as possible work for the next iteration.
+
+### 11/3–11/4
+
+- PRs for video input and Revision API improvements were merged, and basic functionality was reported to work in the updated app.
+- Recipe images were initially stored in a server directory and served through a static path. This approach could change if the team later adopted an external recipe service.
+- Android UI integration of Revision responses was still pending at the time. The team discussed how to explain AI-generated ingredient substitutions and omissions to users, while leaving serving-size adjustment guidance for later.
+- PRs covering ingredient icons, sorting, bulk deletion, display modes, and onboarding layout improvements were shared.
+
+#### HE and TA feedback — 11/3
+
+The HE session identified several issues: recognition of ingredients unrelated to the photo, insufficient visual evidence for recognized items, poor discoverability of manual entry, and the absence of an undo option for deletion. Additional feedback concerned ingredient names and preparation forms, recommendation quality, explanations and loading/cancellation states for AI suggestions, recipe search and refresh, post-cooking inventory cleanup, UI wording and layout, and error recovery.
+
+In follow-up discussions, the team proposed a flow of selecting ingredients to use → exploring dish types or recipes → distinguishing feasible recipes from those requiring additional ingredients → updating inventory after cooking. Search, ingredient/category filters, and recipe-specific inventory deletion were also considered, but none was committed for immediate implementation.
+
+During the TA meeting, the team was advised to establish clear metrics and a rubric for evaluating AI features and to consider multiple evaluation criteria.
+
+### 11/5
+
+The team discussed finalizing the Key User Stories for the upcoming UAT. A draft was shared that retained the existing user stories while considering splitting complex stories and refining their acceptance criteria (AC). The final selection is documented in [[Requirements and Specifications|Requirements-and-Specifications]].
