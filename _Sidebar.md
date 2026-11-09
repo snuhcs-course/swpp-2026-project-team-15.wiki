@@ -7,12 +7,14 @@
   - [[API Reference|API-Reference]]
 - [[Testing Documentation|Testing-Documentation]]
 - [[Project Management|Project-Management]]
+  - [[Meeting Logs|Meeting-Logs]]
 - [[Research Records|Research-Records]]
 
 ### AI Collaboration Reports
 
 - [[Iteration 1|AI-Collaboration-Report-Iteration-1]]
 - [[Iteration 2|AI-Collaboration-Report-Iteration-2]]
+- [[Iteration 3|AI-Collaboration-Report-Iteration-3]]
 
 ### Resources
 
