@@ -10,7 +10,6 @@
 | 문서                                                   | 내용                                       |
 | ------------------------------------------------------ | ------------------------------------------ |
 | [요구사항 및 명세](Requirements-and-Specifications-ko) | 제품 목표·사용자 이야기·AC·비기능 요구사항 |
-| [사용자 흐름](User-Flow-ko)                            | 현재 화면·사용자 동작·전이                 |
 | [설계 문서](Design-Documentation-ko)                   | Android/서버 구조·DB·API·설계 선택         |
 | [테스트 문서](Testing-Documentation-ko)                | 계획·재현 방법·날짜별 결과                 |
 | [Project Management](Project-Management)               | 일정·회의 기록·iteration 관리              |

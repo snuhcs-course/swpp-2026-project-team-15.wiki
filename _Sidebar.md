@@ -2,7 +2,6 @@
 
 - [[Home]]
 - [[Requirements and Specifications|Requirements-and-Specifications]]
-  - [[User Flow|User-Flow]]
 - [[Design Documentation|Design-Documentation]]
   - [[API Reference|API-Reference]]
 - [[Testing Documentation|Testing-Documentation]]

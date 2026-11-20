@@ -10,7 +10,6 @@ A photo-assisted fridge inventory and recipe browsing app for small households.
 | Document                                                           | Read it for                                                                      |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | [Requirements and Specifications](Requirements-and-Specifications) | Product goals, user stories, acceptance criteria and non-functional requirements |
-| [User Flow](User-Flow)                                             | Current screens, user actions and transitions                                    |
 | [Design Documentation](Design-Documentation)                       | Android/server architecture, database, APIs and design choices                   |
 | [Testing Documentation](Testing-Documentation)                     | Test plans, reproducible checks and dated results                                |
 | [Project Management](Project-Management)                           | Schedule, meeting records and iteration coordination                             |
