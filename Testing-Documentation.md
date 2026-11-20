@@ -2,7 +2,7 @@
 
 **Languages:** [[English|Testing-Documentation]] · [[한국어|Testing-Documentation-ko]]
 
-**Team 15 · Iteration 3 · 2026-11-06 · version 0.5**
+**Team 15 · Iteration 4 · 2026-11-20 · version 0.8**
 
 ## Revision history
 
@@ -12,10 +12,13 @@
 | 0.3     | 2026-10-22 | Restored contributor app behavior; PostgreSQL/OpenRouter/deployment checks; current results separated from historical integration results |
 | 0.4     | 2026-11-03 | AI module evaluation record for the revision feature; vision evaluation still open                                                        |
 | 0.5     | 2026-11-06 | Updated Iteration 3 CI results, coverage measurements, AI evaluations, and the Iteration 4 UAT plan.                                      |
+| 0.6     | 2026-11-20 | Added the Iteration 3 heuristic-evaluation findings and Iteration 4 usability changes, remaining issues, and evidence limits.              |
+| 0.7     | 2026-11-20 | Aligned the current automated-test checkpoint with 1fb701d and retained Iteration 3 metrics as historical results.                         |
+| 0.8     | 2026-11-20 | Added UAT Cycle 1 outcomes, acceptance readout, evidence limits, and follow-up actions.                                                     |
 
 ## 1. Test Responsibility & Schedule
 
-The current Iteration 3 implementation and automated test results are based on `main` at commit [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09) (2026-11-06). The android app integrates AI recipe revisions alongside the existing recommendation flow. Deployment and connected-device verification are reported separately in Section 2.
+The current implementation and automated CI results in this document use the Iteration 4 checkpoint [1fb701d](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/1fb701dac7875af43f6d35ce7af8094649a7bd45) (2026-11-20), matching the Design Documentation and Requirements and Specifications. Detailed Iteration 3 test counts and coverage remain below as historical results from [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09); they are not presented as measurements of the Iteration 4 code. Deployment and connected-device verification are reported separately.
 
 The app retains Hyeokjun's `88d3380` behavior, including `1edadc0` and `546c3a7` persistence/sorting, and Suhyeon's `89fc8ba` server filtering/revision. Android uses the original name-based `POST /recipes/recommend` and integrates the ID-based `POST /recipes/recommendations` for explicitly requested AI recipe revisions. The app displays revision availability and supports original/AI comparison in recipe details. Removed catalog/source endpoints, catalog-version headers, and favorite-source restoration remain outside the current test requirements.
 
@@ -23,10 +26,10 @@ The app retains Hyeokjun's `88d3380` behavior, including `1edadc0` and `546c3a7`
 | -------------------------------------- | ----------------------------------------------------------------------------------------- |
 | Component test-maintenance owners      | Pending team confirmation; test contributions are identified below                        |
 | New-code testing policy                | Not formally confirmed; existing PRs include component tests alongside feature changes    |
-| CI execution schedule                  | On every PR and pushes to `main` or `feat/**`                                             |
+| CI execution schedule                  | On every PR and pushes to `main` or `feat/**`; see the Iteration 4 run below             |
 | Pre-merge required checks              | CI is configured, but mandatory enforcement is not verified                               |
 | Connected-device testing               | Run locally; hosted device scheduling remains undecided                                   |
-| UAT execution/results                  | Planned for Iteration 4                                                                   |
+| UAT execution/results                  | Cycle 1 completed 2026-11-16; follow-up actions and Cycle 2 are pending                   |
 | Alpha/beta evaluation                  | Planned for Iteration 5                                                                   |
 | Frozen AI evaluation and first results | Revision feature and vision (multi-frame, below the required size): recorded in section 3 |
 
@@ -39,23 +42,36 @@ The app retains Hyeokjun's `88d3380` behavior, including `1edadc0` and `546c3a7`
 | Video recognition and evaluation tests                          | Jaehyuk Choi              | [PR #15](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/15), [PR #19](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/19) |
 | Recipe images and crawler tooling                               | Ahyoon Choi               | [PR #17](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/17)                                                                               |
 
-Existing test authorship identifies contributions, not an agreed ongoing maintenance assignment. CI runs on pull requests and pushes to `main` or `feat/**`, with server, Android and ARM checks and conditional tools checks. Connected-device tests run locally. Mandatory pre-merge enforcement and ongoing test ownership remain subject to team confirmation.
+Existing test authorship identifies contributions, not an agreed ongoing maintenance assignment. At checkpoint `1fb701d`, CI ran server, Android and ARM checks on pull requests and pushes to `main` or `feat/**`; there was no separate tools job. Connected-device tests run locally. Mandatory pre-merge enforcement and ongoing test ownership remain subject to team confirmation.
 
 ## 2. Unit & Integration Testing
 
 ### Plan - Methods and Coverage Scope
 
-Server tests use pytest/TestClient, pytest-cov, temporary SQLite, fake HTTP/provider transports and a disposable PostgreSQL 17 database. Android JVM tests use JUnit, Gson, coroutine testing and temporary DataStore, with JaCoCo for coverage; device tests use AndroidX/Compose.
+At the current checkpoint, automated server tests use pytest and emit coverage/JUnit reports; Android JVM tests use JUnit and generate JaCoCo coverage; CI also builds the debug and cloudTest APKs and runs the server suite in a native ARM image. This checkpoint uses JSON and in-memory runtime data and has no PostgreSQL integration service.
 
-CI runs server lint/format, preserved-reference checks, pytest/coverage, Android lint/JVM/coverage/APKs, and a native ARM test/image-build job on PRs and main/feature pushes. A separate tools job runs lint/format and tests when relevant files change. Connected tests are local. The PostgreSQL integration test runs in the CI server job; a local run without TEST_DATABASE_URL skips it.
+At checkpoint `1fb701d`, CI ran server lint/format, mypy, integration-policy checks, pytest/coverage and server packaging; Android lint, JVM tests, coverage generation and debug/cloudTest APK builds; and native ARM pytest, Docker image build and runtime-import checks. This checkpoint has no PostgreSQL service or database-backed runtime. Connected-device tests remain local. The successful run and its server/Android report artifacts are linked in the current results below.
 
-Server coverage measures `app`, `recipe_filtering` and `recipe_revision`. Research runners, DB import utilities, scripts and test support are outside that coverage denominator; their applicable assertions still run. Android JVM coverage is not UI acceptance coverage. Research tools reuse server modules and remain outside runtime images. The 28 contributor test files and protected requirements retain their recorded hashes.
+The detailed server coverage denominator (`app`, `recipe_filtering`, and `recipe_revision`) and contributor-test counts below belong to the historical Iteration 3 checkpoint. Iteration 4 generated coverage artifacts, but this document does not report a verified numeric total or reuse the earlier denominator. Android JVM coverage remains separate from UI acceptance testing.
 
 Previously recorded coverage targets and measurements are retained in the historical results appendix; current measurements do not create retrospective targets. Coverage targets were formally confirmed in Iteration 3, referencing Google's Code Coverage Best Practices and considering the project's scope and architecture. The targets are 95% for server combined coverage, 95% for Android domain, 85% for local repositories, and 90% for ViewModels.
 
 These targets were set after the current measurements and apply to subsequent iterations. Overall Android JVM coverage has no numerical target because it includes Jetpack Compose UI code not fully exercised by JVM tests; UI behavior is tested separately.
 
-### Results — Iteration 3 (2026-11-06, [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09))
+### Results — Iteration 4 checkpoint (2026-11-20, [1fb701d](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/1fb701dac7875af43f6d35ce7af8094649a7bd45))
+
+GitHub Actions check runs for this exact commit completed successfully. The CI run provides `server-reports` and `android-reports` artifacts; the workflow summary does not publish test totals or coverage percentages, so Iteration 3 numbers below are not carried forward.
+
+| Check | Result and evidence |
+| --- | --- |
+| Server | **Pass.** Ruff lint/format, mypy, integration-policy check, pytest with coverage/JUnit reports, and server packaging. [Server job](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/44735312313/job/136285093270) |
+| Android | **Pass.** `lintDebug`, `testDebugUnitTest`, coverage report generation, and debug/cloudTest APK builds. [Android job](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/44735312313/job/136285092741) |
+| ARM | **Pass.** Server pytest on native ARM, Docker image build, and runtime import smoke check. [ARM job](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/44735312313/job/136285093001) |
+| Deployment | **Pass.** The verified `main` revision was deployed. This is deployment evidence, not an additional test suite. [Deployment job](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/44735823488/job/136286817290) |
+
+The run also retained [server and Android report artifacts](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/44735312313). No connected-device test or live-model quality evaluation is claimed for this checkpoint.
+
+### Historical automated results — Iteration 3 (2026-11-06, [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09))
 
 | Check                            | Result                                                                                                                                                          |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,7 +84,7 @@ These targets were set after the current measurements and apply to subsequent it
 
 The seven device checks performed on the 2026-10-22 candidate [1962267](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/19622674c5f0bef9fa14ae57cf98386f94a95293) cover three upload preparation cases, three sort-menu cases and one mock photo → reviewed names → original recommendations/detail flow. They use the isolated `.cloudtest` package; the regular app package/data were preserved. The paid cloud test was skipped and provided no live-model quality evidence. Connected-device tests have not been verified for the latest `main` revision.
 
-### Coverage Measurements
+### Historical Coverage Measurements — Iteration 3
 
 Measured from the `server-reports` Cobertura XML and `android-reports` JaCoCo HTML artifacts of push CI [42075864285](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/42075864285). Android percentages below use the line counters, not JaCoCo's instruction-percentage column.
 
@@ -86,13 +102,13 @@ Local repository and ViewModel coverage remain below the newly established targe
 
 The coverage denominators changed with subsequent feature additions, so differences from the historical Iteration 2 results do not alone establish a quality regression. The component-level targets were formally confirmed after these measurements and will apply to subsequent iterations. CI JUnit reports 470 successful records (364 tests and 106 subtest records), with 4 skipped.
 
-Current CI reports ([41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09)): coverage.py rounds its combined display to 97%; Android JaCoCo shows instruction coverage separately from the line values above.
+The Iteration 3 CI reports for [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09) show coverage.py rounding its combined display to 97%; Android JaCoCo shows instruction coverage separately from the line values above. These are historical measurements, not Iteration 4 coverage.
 
 ![Current server coverage](images/coverage-server-iter3-final.png)
 
 ![Current Android JVM coverage](images/coverage-android-iter3-final.png)
 
-### Tested Scenarios
+### Historical Tested Scenarios — Iteration 3
 
 | Behavior                                                                                                                    | Current evidence                                                                                                                                                                                    |
 | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,7 +126,7 @@ Current CI reports ([41b2b7c](https://github.com/snuhcs-course/swpp-2026-project
 
 Platform-tool tests do not operate a real phone. The S22 tests reported in the Results subsection provide separate historical device evidence. Earlier reset/rollback and live-provider probes describe their tested revisions; the latest `main` deployment failed its readiness checks (HTTP 503) and restored the previous image/configuration. No connected-device test results or paid live-model evaluation for the latest `main` revision are reported here.
 
-### Reproduction
+### Historical Reproduction — Iteration 3
 
 Requires uv, Python ≥ 3.12, JDK 21 as the initial Java environment, Android SDK 37, and JDK 25 as specified by the committed Gradle daemon criteria. The matching private DB bundle is needed for the documented device/backend flow.
 
@@ -199,9 +215,33 @@ Vision mock replays recorded candidates; revision mock returns a labeled refusal
 
 Reproduction instructions: [Multi-frame recognition evaluation README](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/41b2b7c7248894240d65974dbf8b2e06e65a5b09/research/experiments/capture/recognition/README.md).
 
-## 4. Acceptance Testing
+## 4. Usability Improvements
 
-### Plan — Iteration 3
+### Iteration 3 heuristic evaluation follow-up (Iteration 4)
+
+The Iteration 3 heuristic evaluation identified the issues below. The Iteration 4 changes reported by the team address seven areas. “Implemented” records a delivered UI or behavior change; it does not by itself establish that usability improved in a follow-up study.
+
+| HE finding | Iteration 4 change and outcome | Remaining issue / evidence limit |
+| --- | --- | --- |
+| 1. Unrelated photos could produce ingredient candidates, with little indication that results were unreliable. | Comparing the source photo with recognition candidates was added, helping users inspect the result before confirming it. | No evidence was provided for image-relevance validation, calibrated confidence guidance, or a repeat recognition-accuracy study. |
+| 2. Ingredient names were shown without showing what in the photo had been recognized. | The source photo and candidate list can now be reviewed together. | Bounding boxes or highlighted image regions were not included, so the exact visual evidence for each candidate remains unclear. |
+| 3. Manual entry was difficult to find; users also wanted to add several ingredients at once. | Direct ingredient entry is accessible from the fridge screen. Multi-ingredient entry already existed. | No task-completion timing or follow-up discoverability result was supplied. |
+| 4. Accidental deletion required users to re-enter ingredients. | An undo action was added after deleting ingredients in the fridge and ingredient-entry flow. | Undo success rate and the duration/visibility of the undo action were not measured in a follow-up evaluation. |
+| 5. Synonyms and processed forms did not reliably match, and some recommendations were impractical or poorly suited to the target users. | Ingredient synonyms and processing relationships were added; this addresses cases such as egg/eggs and green onion/chopped green onion. | Coverage of the ingredient mapping and recommendation usefulness were not independently measured. Handling of unregistered ingredients and catalog quality remain open. |
+| 6. AI suggestions, their effect, progress feedback, and cancellation were unclear. | AI suggestions are available per recipe, so the user can request them in the context of that recipe. | A visual guide, clearer explanation and progress/cancel behavior were not confirmed by the supplied change list. Their usability remains unverified. |
+| 7. Refreshing recommendations did not help users find different or personally selected recipes. | Recipe search and a way to request other recommendations were added. | Search success, recommendation diversity, and users’ ability to find a target recipe were not measured. |
+| 8. Cooking did not update inventory; expiry dates and quantities were not managed. | A post-cooking flow was added to clean up ingredients used for a completed recipe. | Expiry warnings and quantity/stock tracking remain unresolved. |
+| 9. Technical explanations and long recipe copy cluttered screens; large text caused button wrapping. | No corresponding copy or layout change was included in the supplied list. | Concise copy and button/text sizing still need review. |
+| 10. Common functions were buried under the plus button; long-press deletion and help were hard to discover. | Direct entry from the fridge improves access to manual ingredient addition; per-recipe suggestions also put that action in context. | Other plus-menu functions, long-press discoverability, and an always-available visual guide remain unresolved. |
+| 11. Error messages did not explain why an action failed or provide a direct recovery path. | No corresponding error/recovery change was included in the supplied list. | Error explanations and actionable recovery paths remain open. |
+
+**Evaluation result and evidence.** The team reports that the seven listed changes are present in the [Iteration 4 implementation checkpoint](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/1fb701dac7875af43f6d35ce7af8094649a7bd45). No post-change heuristic evaluation, participant count, task success rate, completion time, or severity re-rating was provided. Therefore this document reports implementation follow-up, not demonstrated usability gains. The next evaluation should repeat the affected tasks with representative users, record errors and task completion, and check the unresolved items above.
+
+## 5. Acceptance Testing
+
+### Earlier UAT plan — Iteration 3
+
+This was the prior plan. Cycle 1 used the nine requirement groups in the attached workbook; its actual results are reported below.
 
 **Scope and method.** UAT is based on the five key user stories (US-02, US-03, US-04, US-06, and US-08) and their 11 acceptance criteria defined in the finalized [[Requirements and Specifications|Requirements-and-Specifications]] (v0.7).
 
@@ -232,9 +272,31 @@ UAT will use scenario-based, black-box testing on an Android device connected to
 
 ### Results — Iteration 4
 
-UAT execution results, pass/fail outcomes and identified issues will be recorded in Iteration 4.
+#### Cycle 1 — 2026-11-16
 
-## 5. Alpha/beta — Iteration 5
+**Method and traceability.** Scenario-based, on-device UAT was recorded in the completed workbook on a Samsung S22 by Kim Min-jae (TA). The app build/commit and backend version were not recorded in the source sheet. The workbook contains Given/When/Then steps, tester outcomes, satisfaction ratings and three comments; it contains no screenshots, screen recordings or device/server logs. The completed copy adds a cell-level evidence trace without inventing attachments: [Iteration 4 UAT Cycle 1 workbook](Iteration-4-UAT-Cycle-1-Completed.xlsx).
+
+**Outcome.** All 71 executed project scenarios were marked **Accepted**; zero were marked Rejected or Blocked. The two `Not Tested` entries are example “Initiating App” rows in the template and are outside the project UAT scope. Mean satisfaction was **3.92/5** (65 ratings of 4 and 6 ratings of 3). The sheet has no formal acceptance-criterion IDs, so results below are reported at its requirement-group level.
+
+| Requirement group in workbook | Executed | Accepted | Rejected | Mean satisfaction / 5 |
+| --- | ---: | ---: | ---: | ---: |
+| Manage Cooking Constraints | 15 | 15 | 0 | 3.93 |
+| Insert Ingredients via Text Input | 11 | 11 | 0 | 3.91 |
+| Insert Ingredients via Photo | 10 | 10 | 0 | 3.90 |
+| Insert Ingredients via Video | 5 | 5 | 0 | 4.00 |
+| Delete Ingredients via App Screen Interaction | 14 | 14 | 0 | 4.00 |
+| Get Available Recipes | 3 | 3 | 0 | 4.00 |
+| Get AI-Personalized Recipe Recommendations | 3 | 3 | 0 | 3.00 |
+| Manage Favorite Recipes | 8 | 8 | 0 | 4.00 |
+| Get Recommended Ingredients | 2 | 2 | 0 | 4.00 |
+
+**Acceptance readout.** All scenarios executed in the nine workbook requirement groups met their recorded expected results. No executed scenario failed. The two example rows were not tested and are not project acceptance criteria. This is a Cycle 1 scenario-level result, not proof that every formal Iteration 4 requirement was covered: the workbook does not map cases to formal AC IDs, record the tested build, or attach direct visual/log evidence.
+
+**Findings and follow-up.** The evaluator noted that cases were too easy and needed more detailed steps. Specific comments asked whether a minimum selection count is needed for the cooking-constraints flow, requested an explicit notice when an already-added ingredient is entered again, and asked what latency SLO applies to photo recognition. The AI-personalized recommendation scenarios had the lowest satisfaction (3.00/5), although all three were accepted. No severity was assigned because there were no rejected cases.
+
+Before Cycle 2, clarify the minimum-selection behavior, decide and specify duplicate-entry feedback, define and measure the recognition latency SLO, and expand cases with edge conditions and failure/recovery paths. Add formal AC IDs and record the app/backend build plus screenshots or logs. Run Cycle 2 against a named build, then close or schedule remaining work. The [Project Management schedule](Project-Management) tracks this follow-up; owners and due dates remain for the team to assign.
+
+## 6. Alpha/beta — Iteration 5
 
 Alpha evaluation, prioritized fixes, external beta period, participants, telemetry and qualitative feedback remain future Iteration 5 work. No completed alpha/beta study is claimed. Record tested release, dates, participants, outcomes and issue/fix links when performed. The development cloud deployment is already available; deployment alone does not satisfy beta testing.
 

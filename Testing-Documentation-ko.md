@@ -2,7 +2,7 @@
 
 **언어:** [[English|Testing-Documentation]] · [[한국어|Testing-Documentation-ko]]
 
-**Team 15 · Iteration 3 · 2026-11-06 · v0.5**
+**Team 15 · Iteration 4 · 2026-11-20 · v0.8**
 
 ## 개정 이력
 
@@ -12,10 +12,13 @@
 | 0.3     | 2026-10-22 | 팀원 앱 동작 복원, PostgreSQL/OpenRouter/배포 검증, 현행·과거 결과 구분          |
 | 0.4     | 2026-11-03 | 레시피 수정 AI 평가 결과 기록; 사진 인식 평가는 미완료                           |
 | 0.5     | 2026-11-09 | 영문 v0.5 반영, Iteration 3 CI·coverage 실측, AI 평가, Iteration 4 UAT 계획 갱신 |
+| 0.6     | 2026-11-20 | Iteration 3 HE 피드백과 Iteration 4 사용성 개선, 미해결 문제 및 평가 근거 범위 추가 |
+| 0.7     | 2026-11-20 | 자동화 테스트 결과를 설계·요구사항 체크포인트 1fb701d에 맞추고 Iteration 3 수치는 과거 결과로 구분 |
+| 0.8     | 2026-11-20 | UAT Cycle 1 결과·인수 판정·증거 한계·후속 조치를 추가 |
 
 ## 1. 범위·책임·일정
 
-현행 Iteration 3 구현과 자동화 테스트 결과는 2026-11-06 `main`의 [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09)를 기준으로 한다. Android 앱에는 기존 추천 흐름과 함께 AI 레시피 수정이 통합되어 있다. 배포 및 실제 기기 검증 결과는 2절에서 별도로 구분한다.
+현재 구현과 자동화 CI 결과는 설계 문서·요구사항 명세와 같은 Iteration 4 체크포인트 [1fb701d](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/1fb701dac7875af43f6d35ce7af8094649a7bd45)(2026-11-20)를 기준으로 한다. Iteration 3의 상세 테스트 수와 커버리지 수치는 [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09)의 과거 결과로 아래에 보존하며 Iteration 4 결과로 제시하지 않는다. 배포와 연결 기기 검증은 구분해 기록한다.
 
 권혁준의 `88d3380`과 그 조상 `1edadc0`·`546c3a7`의 저장/정렬 동작, 안수현의 `89fc8ba` 서버 필터링/수정 구현을 유지한다. 앱은 기존 이름 기반 `POST /recipes/recommend`와 함께 명시적 AI 수정 요청에 ID 기반 `POST /recipes/recommendations`를 사용한다. 레시피 목록에 AI 수정 가능 여부를 표시하고 상세 화면에서 원본/AI 수정본 비교를 지원한다. 제거한 catalog/source API, 버전 헤더, 서버 즐겨찾기 원본 복원은 현행 검증 범위에서 제외한다.
 
@@ -26,7 +29,7 @@
 | CI 실행 주기                     | PR 및 `main`·`feat/**` push마다 실행                                |
 | 병합 전 필수 검사 강제           | CI는 설정됐지만 필수 통과 강제 여부는 확인되지 않음                 |
 | 연결 기기 검사                   | 로컬 실행; hosted 기기 검사 주기 미정                               |
-| UAT 수행·결과                    | Iteration 4 예정                                                    |
+| UAT 수행·결과                    | Cycle 1 2026-11-16 완료; 후속 조치와 Cycle 2 예정                  |
 | Alpha/beta 평가                  | Iteration 5 예정                                                    |
 | AI 평가 세트와 첫 결과           | 레시피 수정 및 사진 인식(독립 장면 수 부족) 결과를 3절에 기록       |
 
@@ -39,21 +42,34 @@
 | 동영상 인식·평가 테스트              | 최재혁        | [PR #15](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/15), [PR #19](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/19) |
 | 레시피 이미지·크롤러 도구            | 최아윤        | [PR #17](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/17)                                                                               |
 
-위 기록은 실제 테스트 기여를 나타낼 뿐 장기 유지 담당 합의를 뜻하지 않는다. CI는 PR과 `main`·`feat/**` push에서 실행하며 server·Android·ARM 및 조건부 tools 검사를 포함한다. 기기 검사는 로컬에서 실행한다. 병합 전 필수 통과 강제 여부와 장기 유지 담당은 팀 확인이 필요하다.
+기존 테스트 작성 기록은 기여 이력이지 장기 유지 담당 합의가 아니다. 체크포인트 `1fb701d`의 CI는 PR 및 `main`·`feat/**` push에서 서버·Android·ARM 작업을 실행하며 별도 tools job은 없다. 기기 검사는 로컬이다. 병합 전 필수 통과 여부와 장기 담당은 팀 확인이 필요하다.
 
 ## 2. 현행 단위·통합 검사
 
 ### 방법과 측정 범위
 
-서버는 pytest/TestClient, 임시 SQLite, fake HTTP/provider transport와 폐기 가능한 PostgreSQL 17을 사용한다. Android JVM은 JUnit/Gson/coroutine test·임시 DataStore, 기기는 AndroidX/Compose를 사용한다. 일반 검증에는 유료 AI 호출이 없다.
+체크포인트 `1fb701d`의 CI는 서버 lint/format, mypy, 통합 정책 검사, pytest/coverage 및 서버 패키징, Android lint/JVM 테스트/coverage 보고서/debug·cloudTest APK 빌드, ARM pytest/Docker 이미지 빌드/runtime import 검사를 수행했다. 이 체크포인트의 런타임에는 PostgreSQL 데이터베이스가 없다. 연결 기기 테스트는 로컬에서 수행한다. 아래 현재 결과에 성공한 CI와 서버·Android 보고서 아티팩트를 연결한다.
 
-CI는 PR 및 `main`·`feat/**` push에서 서버 lint/format·보호 참조 검사·pytest/coverage, Android lint/JVM/coverage/APK, native ARM 테스트·이미지 빌드를 실행한다. 관련 파일 변경 시 별도 tools job에서 lint/format·테스트를 실행한다. 기기 검사는 로컬이다. PostgreSQL 통합 검사는 CI server job에서 실행하며 로컬에 `TEST_DATABASE_URL`이 없으면 skip한다.
+
 
 과거 coverage 목표·실측은 5절의 과거 결과에 보존한다. Iteration 3에서 프로젝트 범위와 구조, Google의 Code Coverage Best Practices를 참고해 server 결합 coverage 95%, Android domain 95%, local repository 85%, ViewModel 90%를 목표로 확정했다. 목표는 현행 실측 이후에 설정했으므로 **다음 Iteration부터 적용**하며, 전체 Android JVM은 Compose UI 코드가 포함되어 별도 수치 목표를 두지 않는다. UI 동작은 다른 방법으로 검사한다.
 
-서버 coverage 분모는 `app`, `recipe_filtering`, `recipe_revision`이다. 연구 runner·DB importer·script·테스트 지원 코드는 이 분모 밖이지만 해당 회귀 검사는 실행한다. JVM coverage는 UI 수용성 측정이 아니다. 연구 도구는 서버 핵심을 재사용하고 runtime image에 포함하지 않는다. 기존 contributor 테스트 28개와 보호 요구사항의 기록된 해시는 그대로 유지했다.
+아래 상세 서버 coverage 분모(`app`, `recipe_filtering`, `recipe_revision`)와 테스트 수는 과거 Iteration 3 체크포인트의 측정이다. Iteration 4에서도 coverage 아티팩트는 생성됐지만 검증된 수치 총계나 이전 분모를 현행 값으로 보고하지 않는다. Android JVM coverage는 UI 수용성 테스트와 별도로 본다.
 
-### 결과 — Iteration 3, 2026-11-06 ([41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09))
+### 결과 — Iteration 4 체크포인트 (2026-11-20, [1fb701d](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/1fb701dac7875af43f6d35ce7af8094649a7bd45))
+
+이 커밋의 GitHub Actions 검사는 모두 성공했다. CI 실행은 서버·Android 리포트 아티팩트를 보관했다. 실행 요약에는 테스트 총계나 커버리지 비율이 공개되지 않아 Iteration 3 수치를 현재 결과에 사용하지 않았다.
+
+| 검사 | 결과와 근거 |
+| --- | --- |
+| Server | **통과.** Ruff lint/format, mypy, 통합 정책 검사, pytest coverage/JUnit 보고서, 서버 패키징. [서버 작업](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/44735312313/job/136285093270) |
+| Android | **통과.** `lintDebug`, `testDebugUnitTest`, coverage 보고서 생성, debug/cloudTest APK 빌드. [Android 작업](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/44735312313/job/136285092741) |
+| ARM | **통과.** ARM 환경의 서버 pytest, Docker 이미지 빌드, runtime import 검사. [ARM 작업](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/44735312313/job/136285093001) |
+| 배포 | **통과.** 검증된 `main` revision 배포. 테스트 스위트가 아닌 배포 확인이다. [배포 작업](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/44735823488/job/136286817290) |
+
+[서버와 Android 테스트 리포트 아티팩트](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/44735312313). 연결 기기 테스트와 live 모델 품질 평가는 확인된 결과로 주장하지 않는다.
+
+### 과거 자동화 테스트 결과 — Iteration 3 (2026-11-06, [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09))
 
 | 검사                   | 결과                                                                                                                                               |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -66,7 +82,7 @@ CI는 PR 및 `main`·`feat/**` push에서 서버 lint/format·보호 참조 검�
 
 2026-10-22 후보 [1962267](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/19622674c5f0bef9fa14ae57cf98386f94a95293)의 기기 검사 7개는 upload 전처리 3개, 정렬 메뉴 3개, mock 사진→확인한 이름→기존 추천/상세 1개다. `.cloudtest` 격리 패키지로 원래 앱·데이터를 보존했다. 유료 cloud 검사는 skip했으며 live 모델 품질 근거가 아니다. **최신 `main` revision에 대한 연결 기기 검증은 확인되지 않았다.**
 
-### 현행 coverage 실측
+### 과거 Coverage 측정 — Iteration 3
 
 Push CI [42075864285](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/42075864285)의 `server-reports` Cobertura XML과 `android-reports` JaCoCo HTML에서 확인했다. Android는 instruction 비율 열이 아닌 line counter로 계산했다.
 
@@ -82,13 +98,13 @@ Push CI [42075864285](https://github.com/snuhcs-course/swpp-2026-project-team-15
 
 Local repository와 ViewModel coverage는 새로 설정한 목표에 미달한다. 다음 Iteration에서는 저장, 오류 처리, 상태 전이에 관한 테스트를 보강한다. 기능 추가로 coverage 분모가 바뀌었으므로 과거 Iteration 2와의 차이만으로 품질 회귀를 단정하지 않는다. 컴포넌트별 목표는 이번 실측 이후 확정되어 다음 Iteration부터 적용된다. CI JUnit의 성공 기록 470개는 364 tests +106 subtest records이며 4개는 skip됐다.
 
-현행 CI 보고서([41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09)). coverage.py의 결합 표시 97%는 반올림이며 Android JaCoCo instruction 비율은 위 line 비율과 다르다.
+Iteration 3 과거 CI 보고서([41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09)). coverage.py의 결합 표시 97%는 반올림이며 Android JaCoCo instruction 비율은 위 line 비율과 다르다.
 
 ![Current server coverage](images/coverage-server-iter3-final.png)
 
 ![Current Android JVM coverage](images/coverage-android-iter3-final.png)
 
-### 실행 시나리오 연결
+### 과거 실행 시나리오 — Iteration 3
 
 | 동작                                                                        | 현행 근거                                                                                                                                                             |
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -106,7 +122,7 @@ Local repository와 ViewModel coverage는 새로 설정한 목표에 미달한�
 
 플랫폼 도구 대역 검사는 실제 휴대폰을 조작하지 않는다. 앞서 기록한 S22 결과는 10/22 후보의 별도 기기 근거다. 과거 reset/rollback·live provider probe는 해당 revision의 기록이다. 최신 `main`의 자동 배포는 readiness 검사(HTTP 503)에 실패해 이전 이미지와 설정으로 복원됐다. 최신 `main`에 대한 연결 기기 검사나 유료 live 모델 평가 결과는 이 문서에 반영되지 않았다.
 
-### 저장소 루트에서 재현
+### 과거 재현 방법 — Iteration 3
 
 uv/Python>=3.12, 진입 JDK21, Android SDK37과 기존 JDK25 daemon criteria가 필요하다. 기기/backend flow에는 호환 비공개 DB가 필요하다.
 
@@ -120,6 +136,8 @@ uv run --project server --locked pre-commit run --all-files
 ```
 
 TEST_DATABASE_URL에는 폐기 가능한 DB만 사용한다. 통합 fixture가 recipe 표를 재생성한다. 원래 패키지명을 검사하는 기존 ExampleInstrumentedTest만 격리 패키지에서 제외한다. Opt-in 유료 검사는 명시적으로 켜지 않으면 skip한다. [현재 README](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/41b2b7c7248894240d65974dbf8b2e06e65a5b09/README.md)와 [배포 방법](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/41b2b7c7248894240d65974dbf8b2e06e65a5b09/deploy/README.md)을 따른다.
+
+
 
 ## 3. AI 평가
 
@@ -189,9 +207,32 @@ Iteration 3에서 레시피 수정과 재료 인식을 평가했다. 수정 평�
 
 재현: [다중 프레임 평가 README](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/41b2b7c7248894240d65974dbf8b2e06e65a5b09/research/experiments/capture/recognition/README.md).
 
-## 4. 수용성 테스트
+## 4. 사용성 개선
 
-### 계획 — Iteration 3
+### Iteration 3 휴리스틱 평가 후속 조치 (Iteration 4)
+
+Iteration 3 HE에서 확인된 문제와 Iteration 4 반영 사항을 정리한다. 아래에서 ‘반영’은 UI 또는 동작이 추가되었다는 뜻이며, 후속 평가 없이 사용성 향상이 입증되었다는 의미는 아니다.
+
+| HE 발견 사항 | Iteration 4 변경 사항과 결과 | 남은 문제 및 근거 한계 |
+| --- | --- | --- |
+| 1. 음식과 무관한 사진에서도 재료 후보가 나오고, 결과가 부정확할 수 있다는 안내가 부족했다. | 사진과 인식 후보를 함께 비교할 수 있게 해 저장 전 결과를 살펴볼 수 있다. | 사진 관련성 검증, 보정된 신뢰도 안내, 인식 정확도 재평가 근거는 없다. |
+| 2. 사진에서 무엇을 인식했는지 확인하기 어려웠다. | 원본 사진과 후보 목록을 함께 검토할 수 있다. | 바운딩 박스나 사진 영역 강조는 제공되지 않아 후보별 근거 위치는 알 수 없다. |
+| 3. 직접 입력 경로를 찾기 어렵고 여러 재료를 추가하고 싶다는 의견이 있었다. | 냉장고 화면에서 직접 입력에 접근할 수 있다. 여러 재료 입력은 기존에도 가능했다. | 입력 완료 시간이나 경로 발견률을 다시 측정한 결과는 없다. |
+| 4. 재료를 실수로 삭제하면 다시 입력해야 했다. | 냉장고 및 재료 입력 흐름에서 삭제 직후 실행 취소를 제공한다. | 실행 취소 성공률, 노출 시간과 발견 가능성은 재평가하지 않았다. |
+| 5. 동의어·가공 형태 연결이 부족하고 실용성이 낮은 추천이 있었다. | 동의어와 가공 관계 매핑을 추가했다. 예: 계란/달걀, 대파/다진 파. | 매핑 범위와 추천 유용성을 독립적으로 측정하지 않았다. 미등록 재료 처리와 카탈로그 품질은 남은 과제다. |
+| 6. AI 제안의 기능·변경 내용이 불분명하고 진행 표시와 취소가 부족했다. | 레시피별 AI 제안을 추가해 해당 레시피 맥락에서 요청할 수 있다. | 시각 안내, 짧은 기능 설명, 진행 표시와 취소가 개선됐다는 근거는 제공되지 않았다. |
+| 7. 새로고침만으로 다른 레시피를 찾기 어렵고 원하는 레시피 검색이 필요했다. | 레시피 검색과 다른 추천을 요청하는 기능을 추가했다. | 검색 성공률, 추천 다양성, 목표 레시피 발견 결과는 측정하지 않았다. |
+| 8. 요리 후 재고가 정리되지 않고 유통기한·수량 관리가 없었다. | 요리 완료 후 사용한 재료를 정리하는 흐름을 추가했다. | 유통기한 알림과 수량·재고 관리는 미해결이다. |
+| 9. 기술 설명과 긴 문구가 화면을 복잡하게 하고 큰 글씨에서 버튼이 줄바꿈됐다. | 제공된 변경 목록에는 관련 문구·레이아웃 수정이 없다. | 문구 간결화와 버튼·글자 크기 조정이 필요하다. |
+| 10. 자주 쓰는 기능이 + 버튼 아래 있고 길게 눌러 삭제하는 법과 도움말을 찾기 어려웠다. | 냉장고 화면의 직접 입력과 레시피별 제안으로 해당 기능 접근을 개선했다. | 나머지 + 메뉴, 길게 눌러 삭제하는 동작, 상시 시각 안내의 발견 가능성은 미해결이다. |
+| 11. 실패 이유와 바로 실행할 복구 방법이 부족했다. | 제공된 변경 목록에는 오류·복구 흐름 변경이 없다. | 설명이 명확한 오류와 실행 가능한 복구 경로가 남은 과제다. |
+
+**평가 결과 및 근거.** 팀이 전달한 7개 변경 사항은 [Iteration 4 구현 체크포인트](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/1fb701dac7875af43f6d35ce7af8094649a7bd45)에 반영된 것으로 기록한다. 변경 후 HE, 참여자 수, 작업 성공률·완료 시간·오류 수, 심각도 재평가 자료는 제공되지 않았다. 따라서 사용성 향상 효과를 입증한 결과가 아니라 구현 후속 현황으로 보고한다. 다음 평가에서는 대표 사용자로 관련 작업을 반복하고 오류와 완료율을 기록하며, 위 미해결 항목을 확인해야 한다.
+## 5. 수용성 테스트
+
+### 이전 UAT 계획 — Iteration 3
+
+이전 계획이며, Cycle 1은 첨부 워크북의 9개 요구사항 그룹으로 수행했다. 실제 결과는 아래에 기록한다.
 
 **범위와 방법.** 확정된 [[요구사항 및 명세서|Requirements-and-Specifications-ko]] v0.7의 핵심 사용자 스토리 5개(US-02, US-03, US-04, US-06, US-08)와 인수 기준(AC) 11개를 대상으로 한다. 알려진 레시피 DB에 연결된 Android 기기에서 사전 입력을 사용하는 시나리오 기반 블랙박스 테스트를 수행한다. 인식 및 AI 수정 결과는 성공·실패 상황 재현을 위해 통제할 수 있으나 live 모델 정확도를 증명하지 않는다.
 
@@ -220,9 +261,31 @@ Iteration 3에서 레시피 수정과 재료 인식을 평가했다. 수정 평�
 
 ### 결과 — Iteration 4
 
-UAT 실행 결과와 Pass/Fail 판정·발견된 문제는 Iteration 4에 기록한다.
+#### Cycle 1 — 2026-11-16
 
-## 5. Alpha/beta — Iteration 5
+**방법과 추적성.** 삼성 S22에서 김민재 조교가 시나리오 기반 UAT를 수행하고 워크북에 기록했다. 테스트 앱 빌드/커밋과 백엔드 버전은 원본 시트에 기록되지 않았다. 워크북에는 Given/When/Then 단계, 평가 결과, 만족도와 세 개의 코멘트가 있지만 스크린샷·화면 녹화·기기/서버 로그는 첨부되지 않았다. 완료본은 셀 단위 근거 추적 열을 추가했으며 없는 첨부 자료를 만들어내지 않았다: [Iteration 4 UAT Cycle 1 완료 워크북](Iteration-4-UAT-Cycle-1-Completed.xlsx).
+
+**결과.** 실행한 프로젝트 시나리오 71건은 모두 **Accepted**, Rejected 0건, Blocked 0건이다. `Not Tested` 2건은 템플릿 예시인 앱 시작 시나리오로 프로젝트 UAT 범위에서 제외했다. 만족도 평균은 **3.92/5**(4점 65건, 3점 6건)이다. 시트에 정식 인수 기준 ID가 없어 아래 결과는 시트의 요구사항 그룹 단위로 보고한다.
+
+| 워크북 요구사항 그룹 | 실행 | Accepted | Rejected | 만족도 평균 / 5 |
+| --- | ---: | ---: | ---: | ---: |
+| 조리 제약 조건 관리 | 15 | 15 | 0 | 3.93 |
+| 텍스트로 재료 추가 | 11 | 11 | 0 | 3.91 |
+| 사진으로 재료 추가 | 10 | 10 | 0 | 3.90 |
+| 동영상으로 재료 추가 | 5 | 5 | 0 | 4.00 |
+| 화면 조작으로 재료 삭제 | 14 | 14 | 0 | 4.00 |
+| 사용 가능한 레시피 조회 | 3 | 3 | 0 | 4.00 |
+| AI 맞춤 레시피 추천 | 3 | 3 | 0 | 3.00 |
+| 즐겨찾기 레시피 관리 | 8 | 8 | 0 | 4.00 |
+| 추천 재료 조회 | 2 | 2 | 0 | 4.00 |
+
+**인수 판정.** 9개 요구사항 그룹에서 실행한 모든 시나리오는 시트에 기록된 기대 결과를 충족했다. 실행된 시나리오 중 실패는 없다. 예시 2건은 테스트하지 않았으며 프로젝트 인수 기준이 아니다. 이는 Cycle 1 시나리오 단위 결과이며 Iteration 4 정식 요구사항 전체를 검증했다는 뜻은 아니다. 워크북은 사례를 정식 AC ID에 연결하지 않았고, 테스트 빌드나 화면·로그 증거도 기록하지 않았다.
+
+**주요 발견과 후속 조치.** 평가자는 테스트 케이스가 너무 쉽게 통과할 수 있고 단계가 더 상세해야 한다고 지적했다. 구체적으로 조리 제약 조건에서 최소 선택 개수가 필요한지, 이미 등록된 재료를 다시 입력했을 때 명시적 안내가 필요한지, 사진 인식 latency SLO가 얼마인지 코멘트가 있었다. AI 맞춤 레시피 추천 그룹의 만족도 평균은 **3.00/5**로 가장 낮았지만, 세 시나리오 모두 Accepted였다. 실패가 없어 severity는 지정되지 않았다.
+
+Cycle 2 전에 최소 선택 규칙을 정리하고, 중복 재료 피드백을 결정하며, 인식 latency SLO와 측정 방법을 정의한다. 경계값·실패·복구 시나리오를 추가하고 정식 AC ID, 앱/백엔드 빌드, 스크린샷 또는 로그를 기록한다. 명시된 빌드에서 Cycle 2를 수행한 뒤 남은 작업을 닫거나 일정에 이월한다. 후속 일정은 [프로젝트 관리](Project-Management)에 기록했으며, 담당자와 날짜는 팀이 정해야 한다.
+
+## 6. Alpha/beta — Iteration 5
 
 Alpha 평가·우선순위 수정·외부 beta 기간/참가자/telemetry/정성 피드백은 Iteration 5 작업이다. 완료된 연구를 주장하지 않으며 수행 시 tested release·날짜·참가자·결과·issue/수정 링크를 기록한다. 개발 cloud 배포는 이미 되어 있지만 배포 자체가 beta 평가를 충족하지 않는다.
 
