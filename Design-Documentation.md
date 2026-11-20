@@ -22,6 +22,7 @@ This document describes the implementation at the checkpoint above. The product 
 | 0.8 | 2026-11-06 | Updated Android integration of AI recipe revisions, recipe image support, and request/state handling. |
 | 0.9 | 2026-11-20 | Replaced the Iteration 3 database and ID-recommendation design with the YouTube-based dish architecture at checkpoint 1fb701d; documented the external recipe data pipeline and runtime limits. |
 | 1.0 | 2026-11-20 | Clarified that OpenRouter selects recommendations from the prebuilt dish catalog and does not build or populate the recipe dataset. |
+| 1.1 | 2026-11-20 | Incorporated the current server API contracts and endpoint behavior. |
 
 ## 1. System Architecture
 
@@ -102,21 +103,37 @@ Sources: [dish catalog](https://github.com/snuhcs-course/swpp-2026-project-team-
 | Ingredient suggestions | `POST /recipes/ingredient-suggestions` uses the local dish catalog and ingredient index to rank ingredients that would complete more dishes. `GET /recipes/ingredients` supplies ingredient-name completion. |
 | Optional usage telemetry | When enabled by server configuration and the in-app setting, the app sends usage-event batches to `POST /telemetry/events`. The server can append event summaries to a JSONL file; telemetry is separate from recipe and fridge state. |
 
-### API surface
+## 4. API Reference
 
-| Endpoint | Purpose |
-| --- | --- |
-| `POST /analyze` | Photo or multi-view ingredient recognition. |
-| `GET /dishes` | Read the dish catalog. |
-| `POST /dishes/suggest` | Recommend dishes based on ingredient names. |
-| `POST /dishes/adapt` (deprecated) | Legacy missing-ingredient substitution route retained for older clients. |
-| `GET /dishes/{id}/recipe`, `POST /dishes/recipe` | Read a stored recipe, optionally with ingredient availability. |
-| `POST /dishes/revise` | Request a validated per-dish recipe adjustment. |
-| `POST /dishes/videos` | Discover or retrieve validated YouTube videos for a dish. |
-| `GET /recipes/ingredients`, `POST /recipes/ingredient-suggestions` | Ingredient completion and additional-ingredient suggestions. |
-| `POST /telemetry/events` | Optional usage-event upload. |
+The server exposes FastAPI's generated schema at `/openapi.json`, with interactive docs at `/docs` and `/redoc`. The tables below summarize the implemented routes at checkpoint `1fb701d`; they describe the JSON/file-backed runtime, not the database target in Requirements and Specifications.
 
-## 4. State, Failure Handling, and Limits
+### Dish and recipe routes
+
+| Method and path | Request | Response and behavior |
+| --- | --- | --- |
+| `GET /dishes` | None | `DishList`: catalog entries (`id`, `name`, `category`, `key_ingredients`, `aliases`) and count. |
+| `POST /dishes/suggest` | `{"ingredients":["..."]}` (1–60 names, each at most 20 characters) | `SuggestResponse`: source and suggested catalog dishes with available/missing ingredients and optional thumbnail/search details. Selects from the existing catalog; it does not create recipes. |
+| `POST /dishes/adapt` (deprecated) | Dish ID and ingredient names | Legacy substitution response; retained for older clients. |
+| `GET /dishes/{dish_id}/recipe` | None | Stored `SourceRecipe`, including video/source, servings, ingredients, ordered steps, tips, and uncertainty fields. 404 if no stored recipe; 422 for an unknown dish. |
+| `POST /dishes/recipe` | `{"dish_id":"...","ingredients":["..."]}` (ingredients may be empty) | Recipe plus `owned`, `assumed`, or `unavailable` availability for each ingredient. 404 if no stored recipe; 422 for an unknown dish. |
+| `POST /dishes/revise` | Dish ID and 1–60 ingredient names | Original recipe, availability, and `revised`, `refused`, or `failed` outcome; a revision is returned only when accepted. The original is not changed. 404 if no stored recipe; 422 for an unknown dish. |
+| `POST /dishes/videos` | `{"dish_id":"..."}` | Dish ID, video candidates (`video_id`, title, channel, thumbnail), search URL, and `stored` or `discovered` source. 422 for an unknown dish. |
+
+### Recognition, ingredient, and telemetry routes
+
+| Method and path | Request | Response and behavior |
+| --- | --- | --- |
+| `POST /analyze` | Multipart `image` (one image) or repeated `images` (2–15); JPEG, PNG, WebP, HEIC, or HEIF; each file up to 16 MiB and total up to 15 MiB | Candidate names, raw recognized text, and confidence. The two multipart forms are mutually exclusive. |
+| `GET /vision/capabilities` | None | Recognition provider mode and review capability information. |
+| `POST /analyze/review` | Multipart image input; JPEG, PNG, or WebP; total up to 15 MiB | Candidates plus review status, provider mode, confidence threshold, and image count. |
+| `GET /recipes/ingredients` | None | Ingredient names for client-side completion. |
+| `POST /recipes/ingredient-suggestions` | `{"ingredients":["..."]}` (up to 60 names) | Suggestions ranked with ready-recipe and recipe counts and matching dish names. |
+| `POST /telemetry/events` | Installation/session IDs, app version, and up to 100 events | HTTP 202 with accepted-event count; accepts zero when telemetry is disabled. |
+| `GET /health`, `GET /ready` | None | Liveness (`ok`) and readiness (`ready`); readiness also requires a nonempty dish catalog. |
+
+Validation errors generally return 422. Model or upstream-provider failures return 502; unavailable providers/configuration can return 503. Oversized recognition payloads return 413 and unsupported image types return 415. Exact schemas and per-route details are generated from the running server's OpenAPI document. The former `/recipes/recommend` and `/recipes/recommendations` routes in the old API Reference are not part of this checkpoint.
+
+## 5. State, Failure Handling, and Limits
 
 - Profile, fridge ingredients, favorites, appearance and usage-data preference are local. Recipe/video responses and AI revision state are held in the active app ViewModels.
 - Camera denial does not block manual entry or gallery selection. Recognition results remain provisional until the user saves them.
@@ -126,7 +143,7 @@ Sources: [dish catalog](https://github.com/snuhcs-course/swpp-2026-project-team-
 - Recipe data may be incomplete, and model-generated revisions are suggestions, not verified cooking or allergy advice. Cooking tools and allergies are not applied to dish suggestions in this checkpoint.
 - The demo server has no user authentication or general rate limit. API credentials remain server-side. HTTP is permitted only for the demo server IP and localhost; a different production host requires HTTPS configuration.
 
-## 5. Deployment and Design Decisions
+## 6. Deployment and Design Decisions
 
 | Decision | Reason and boundary |
 | --- | --- |
@@ -138,4 +155,4 @@ Sources: [dish catalog](https://github.com/snuhcs-course/swpp-2026-project-team-
 
 The reference deployment uses Docker Compose with nginx and FastAPI/Uvicorn; it has no database service, authentication, or general API rate limit. The team demo uses HTTP on port 80. Runtime secrets are supplied through a protected environment file, and recipe/video artifacts are supplied separately from the source checkout.
 
-See [[Testing Documentation|Testing-Documentation]] for checks at the checkpoint, [[API Reference|API-Reference]] for request/response contracts, and [[Research Records|Research-Records]] for data collection and evaluation history.
+See [[Testing Documentation|Testing-Documentation]] for checks at the checkpoint and [[Research Records|Research-Records]] for data collection and evaluation history. For the running service's generated schema, open `/openapi.json`; interactive API documentation is available at `/docs` and `/redoc`.

@@ -23,7 +23,7 @@
 
 서버는 Oracle ARM의 nginx·FastAPI/Uvicorn·PostgreSQL 구조를 사용하며, OpenRouter를 통해 이미지 인식과 AI 수정을 수행한다. 조리도구·알레르기 정보는 로컬에 저장되지만 현재 추천 요청에는 반영되지 않는다. AI 제안은 조리 안전성이나 알레르기 적합성이 검증된 결과가 아니다.
 
-구현 기준: 2026-11-06 `main` 커밋 [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09). 구현·테스트 결과와 미완성 요구사항, API 명세 등은 [[설계 문서|Design-Documentation-ko]], [[테스트 문서|Testing-Documentation-ko]], [[API Reference|API-Reference-ko]]에서 구분해 기록한다.
+구현 기준과 API 명세는 [[설계 문서|Design-Documentation-ko]]에서, 측정 결과는 [[테스트 문서|Testing-Documentation-ko]]에서 확인한다.
 
 ## AI 협업 보고서
 

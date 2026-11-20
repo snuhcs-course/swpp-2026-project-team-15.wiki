@@ -3,7 +3,6 @@
 - [[Home]]
 - [[Requirements and Specifications|Requirements-and-Specifications]]
 - [[Design Documentation|Design-Documentation]]
-  - [[API Reference|API-Reference]]
 - [[Testing Documentation|Testing-Documentation]]
 - [[Project Management|Project-Management]]
   - [[Meeting Logs|Meeting-Logs]]

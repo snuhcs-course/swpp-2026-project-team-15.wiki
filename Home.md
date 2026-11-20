@@ -23,7 +23,7 @@ The name-based API supports recipe recommendations, detail views, sorting, and f
 
 The backend uses nginx, FastAPI/Uvicorn, and PostgreSQL on Oracle ARM, with OpenRouter providing image recognition and AI recipe Revision. Cooking tools and allergy information are stored locally but are not currently included in recommendation requests. AI suggestions are not verified for cooking safety or allergy suitability.
 
-Implementation checkpoint: 2026-11-06 `main` commit [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09). Implementation and test results, incomplete requirements, and API specifications are documented separately in [[Design Documentation|Design-Documentation]], [[Testing Documentation|Testing-Documentation]], and [[API Reference|API-Reference]].
+Implementation checkpoint: see [[Design Documentation|Design-Documentation]] for implementation details and API contracts, and [[Testing Documentation|Testing-Documentation]] for measured results.
 
 ## AI collaboration reports
 

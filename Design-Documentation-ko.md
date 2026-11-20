@@ -22,6 +22,7 @@
 | 0.8 | 2026-11-06 | Android AI 레시피 수정 연동, 레시피 이미지 지원, 요청·상태 처리 갱신 |
 | 0.9 | 2026-11-20 | Iteration 3 DB·ID 추천 설계를 체크포인트 1fb701d의 YouTube 기반 요리 구조로 교체하고 외부 레시피 데이터 절차와 런타임 한계 기록 |
 | 1.0 | 2026-11-20 | OpenRouter는 사전에 만든 요리 카탈로그에서 추천을 고르며 레시피 데이터셋을 구축·적재하지 않는다고 명확히 구분 |
+| 1.1 | 2026-11-20 | 현재 서버 API 명세를 설계 문서에 통합 |
 
 ## 1. 시스템 구조
 
@@ -102,21 +103,30 @@ Iteration 4 기준 연구 데이터는 대상 요리 128개 중 구조화 레시
 | 재료 추천 | `POST /recipes/ingredient-suggestions`는 요리 카탈로그와 재료 색인을 이용해 더 많은 요리를 완성하게 하는 재료를 정렬한다. `GET /recipes/ingredients`는 재료 이름 자동 완성을 제공한다. |
 | 선택적 사용량 텔레메트리 | 서버 설정과 앱 내 설정이 켜져 있으면 `POST /telemetry/events`로 사용량 이벤트 묶음을 보낸다. 서버는 이벤트 요약을 JSONL 파일에 추가할 수 있으며 레시피·냉장고 데이터와 분리한다. |
 
-### API 경로
+## 4. API 명세
 
-| 경로 | 목적 |
+FastAPI는 `/openapi.json`에 API 스키마를 생성하며 `/docs`, `/redoc`에서 대화형 문서를 제공한다. 아래는 체크포인트 `1fb701d`에 구현된 파일·메모리 기반 런타임 명세다.
+
+| 메서드와 경로 | 요청과 응답 요약 |
 | --- | --- |
-| `POST /analyze` | 사진 또는 여러 화면의 재료 인식 |
-| `GET /dishes` | 요리 카탈로그 조회 |
-| `POST /dishes/suggest` | 재료 이름 기반 요리 추천 |
-| `POST /dishes/adapt` (deprecated) | 이전 클라이언트를 위해 유지하는 레거시 부족 재료 대체 경로 |
-| `GET /dishes/{id}/recipe`, `POST /dishes/recipe` | 저장 레시피와 재료 보유 상태 조회 |
-| `POST /dishes/revise` | 요리별 검증 AI 수정 요청 |
-| `POST /dishes/videos` | 요리별 YouTube 영상 탐색·조회 |
-| `GET /recipes/ingredients`, `POST /recipes/ingredient-suggestions` | 재료 자동 완성·추가 재료 추천 |
-| `POST /telemetry/events` | 선택적 사용량 이벤트 업로드 |
+| `GET /dishes` | 요리 ID, 이름, 분류, 핵심 재료, 별칭으로 구성된 카탈로그와 개수 |
+| `POST /dishes/suggest` | 재료 이름 1~60개(각 최대 20자)를 받아 기존 카탈로그에서 추천. 보유·부족 재료와 선택적 썸네일·검색 정보를 반환하며 새 레시피를 만들거나 저장하지 않음 |
+| `POST /dishes/adapt` (deprecated) | 이전 클라이언트를 위한 대체 재료 API |
+| `GET /dishes/{dish_id}/recipe` | 저장된 출처 레시피와 영상 출처, 재료, 조리 단계, 팁 반환 |
+| `POST /dishes/recipe` | 요리 ID와 선택적 재료 목록을 받아 저장된 레시피 및 `owned`·`assumed`·`unavailable` 재료 상태 반환 |
+| `POST /dishes/revise` | 요리 ID와 재료 이름 1~60개를 받아 원본, 재료 상태, `revised`·`refused`·`failed` 결과 반환. 수정본은 원본을 덮어쓰지 않음 |
+| `POST /dishes/videos` | 요리 ID를 받아 영상 ID, 제목, 채널, 썸네일, 검색 URL 및 `stored`·`discovered` 출처 반환 |
+| `POST /analyze` | multipart `image` 1개 또는 `images` 2~15개. JPEG·PNG·WebP·HEIC·HEIF 지원, 파일당 16 MiB 및 총합 15 MiB 제한. 인식 후보 이름·원문·신뢰도 반환 |
+| `GET /vision/capabilities` | 인식 제공자 모드와 검토 기능 정보 반환 |
+| `POST /analyze/review` | JPEG·PNG·WebP 이미지 입력을 받아 인식 후보와 검토 상태·신뢰도 기준 반환 |
+| `GET /recipes/ingredients` | 재료 자동 완성용 이름 목록 반환 |
+| `POST /recipes/ingredient-suggestions` | 최대 60개 재료 이름을 받아 완성 가능한 레시피·요리 수에 따른 재료 추천 반환 |
+| `POST /telemetry/events` | 설치·세션 ID, 앱 버전, 최대 100개 이벤트를 받고 HTTP 202와 수락 수 반환 |
+| `GET /health`, `GET /ready` | 생존 상태와 준비 상태 반환. 준비 상태에는 비어 있지 않은 요리 카탈로그 필요 |
 
-## 4. 상태, 오류 처리 및 한계
+
+입력 검증 오류는 보통 422, 모델·외부 서비스 오류는 502, 제공자 설정 오류는 503이다. 이미지 크기 초과는 413, 미지원 형식은 415다. 레시피가 없으면 상세 조회 및 레시피 응답은 404를 반환한다. 예전 API Reference에 있던 `/recipes/recommend`, `/recipes/recommendations`는 이 체크포인트에 구현되어 있지 않다. 정확한 스키마는 실행 중인 서버의 OpenAPI 문서를 기준으로 한다.
+## 5. 상태, 오류 처리 및 한계
 
 - 프로필·냉장고 재료·즐겨찾기·화면 설정·사용량 설정은 기기에 보관한다. 레시피·영상 응답과 AI 수정 상태는 활성 ViewModel에서 관리한다.
 - 카메라 권한을 거부해도 직접 입력이나 갤러리 선택을 할 수 있다. 인식 결과는 사용자가 저장하기 전까지 임시 후보로 남는다.
@@ -126,7 +136,7 @@ Iteration 4 기준 연구 데이터는 대상 요리 128개 중 구조화 레시
 - 레시피 데이터는 일부 항목이 빠질 수 있고 모델 수정은 검증된 조리법이 아니다. 체크포인트의 요리 추천은 조리도구·알레르기 제한을 반영하지 않는다.
 - 데모 서버에는 사용자 인증과 일반 API rate limit이 없다. 인증 키는 서버에만 둔다. HTTP는 데모 서버 IP와 localhost에만 허용하며, 다른 운영 호스트에는 HTTPS 설정이 필요하다.
 
-## 5. 배포와 설계 결정
+## 6. 배포와 설계 결정
 
 | 결정 | 이유와 경계 |
 | --- | --- |
@@ -138,4 +148,4 @@ Iteration 4 기준 연구 데이터는 대상 요리 128개 중 구조화 레시
 
 체크포인트 배포는 nginx와 FastAPI/Uvicorn을 Docker Compose로 실행하며 DB 서비스·인증·일반 API rate limit은 없다. 팀 데모는 80번 포트에서 HTTP를 사용한다. 런타임 키는 보호된 환경 파일로 전달하고 레시피·영상 데이터는 소스 checkout과 별도로 제공한다.
 
-체크포인트의 검증은 [[Testing Documentation|Testing-Documentation-ko]], API 계약은 [[API Reference|API-Reference-ko]], 데이터 수집·평가 이력은 [[Research Records|Research-Records]]를 참고한다.
+체크포인트의 검증은 [[Testing Documentation|Testing-Documentation-ko]], API 계약은 ], 데이터 수집·평가 이력은 [[Research Records|Research-Records]]를 참고한다.
