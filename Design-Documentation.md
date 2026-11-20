@@ -1,6 +1,6 @@
 # My Little Chef — Design Documentation
 
-**Team 15 · Iteration 4 · 2026-11-20 · version 1.0**
+**Team 15 · Iteration 4 · 2026-11-20 · version 1.1**
 
 **Languages:** [[English|Design-Documentation]] · [[한국어|Design-Documentation-ko]]
 
