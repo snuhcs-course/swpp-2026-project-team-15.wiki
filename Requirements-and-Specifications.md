@@ -1,14 +1,14 @@
 # My Little Chef — Requirements and Specifications
 
-**Team 15 · Iteration 3 · 2026-11-06 · version 0.7**
+**Team 15 · Iteration 4 · 2026-11-20 · version 0.8**
 
 **Languages:** [[English|Requirements-and-Specifications]] · [[한국어|Requirements-and-Specifications-ko]]
 
-The Korean companion reflects the same Iteration 3 requirements (version 0.7).
+The Korean companion reflects the same Iteration 4 requirements (version 0.8).
 
 **Scope:** The requirements below describe the intended product. Implementation and testing details are documented separately.
 
-**Implementation checkpoint:** 2026-11-06 · Iteration 3 · `main` at commit [41b2b7c](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/41b2b7c7248894240d65974dbf8b2e06e65a5b09).
+**Implementation checkpoint:** Iteration 4 · `main` at commit [1fb701d](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/1fb701dac7875af43f6d35ce7af8094649a7bd45).
 
 ## Document Revision History
 
@@ -21,6 +21,7 @@ The Korean companion reflects the same Iteration 3 requirements (version 0.7).
 | 0.5     | 2026-10-20 | Clarified publication status, current source and illustrated UI behavior; no story/AC changes                                     |
 | 0.6     | 2026-10-22 | Updated current implementation status, contributor user flow and Oracle deployment checkpoint; retained stories/AC                |
 | 0.7     | 2026-11-06 | Refined user stories and acceptance criteria; revised non-functional requirements; updated the UI flow.                           |
+| 0.8     | 2026-11-20 | Replaced user stories with testable functional specifications; added YouTube-derived recipe database requirements and Iteration 4 checkpoint. |
 
 ## 1. Project Abstract
 
@@ -53,203 +54,23 @@ Sources: [Samsung Food+](https://samsungfood.com/food-plus/), [Samsung Food Help
 
 ## 4. Functional Requirements
 
-Five user stories (US-02, US-03, US-04, US-06, and US-08) are designated as key user stories and selected for User Acceptance Testing (UAT).
-
-### US-01 — Manage Cooking Constraints
-
-**User Story**
-
-**As** a beginner cook, **I want** to save and update information about my available cooking equipment and food allergies **so that** I can manage my cooking environment and dietary restrictions in the app.
-
-**Acceptance Criteria**
-
-**AC1 — Save Initial Cooking Constraints**
-
-- **Given** the user is going through onboarding for the first time
-- **When** the user selects their available cooking equipment and food allergies and completes onboarding
-- **Then** the selected information is saved and can be viewed in the user's profile.
-
-**AC2 — Update Cooking Constraints**
-
-- **Given** the user has saved their cooking constraints
-- **When** the user changes their cooking equipment or food allergy information in their profile
-- **Then** the updated information is saved and persists.
-
----
-
-### US-02 — Review Recognized Ingredients [Key]
-
-**User Story**
-
-**As** a user with ingredients in my refrigerator, **I want** to recognize ingredients from photos or videos and review and correct the results before saving them **so that** incorrectly recognized ingredients are not added to my inventory.
-
-**Acceptance Criteria**
-
-**AC1 — Review and Correct Recognition Results**
-
-- **Given** ingredient recognition results have been returned from a photo or video capture
-- **When** the user reviews the recognition results
-- **Then** the user can remove incorrectly recognized ingredients, manually add missing ingredients, and save the finalized list.
-
-**AC2 — Handle Recognition Failure**
-
-- **Given** ingredient recognition has failed or produced no valid results
-- **When** the recognition results are presented to the user
-- **Then** the user can retry recognition or manually enter ingredients.
-
----
-
-### US-03 — Manage Ingredient Inventory [Key]
-
-**User Story**
-
-**As** a person living alone who frequently uses and restocks ingredients, **I want** to easily add and manage ingredients in my refrigerator **so that** I can receive recipe recommendations that reflect my actual inventory.
-
-**Acceptance Criteria**
-
-**AC1 — Add Ingredients and Prevent Duplicates**
-
-- **Given** the user wants to add ingredients to their refrigerator inventory
-- **When** the user manually enters ingredients or reviews and saves recognition results
-- **Then** the ingredients appear in the inventory without unintended duplicates.
-
-**AC2 — Delete Ingredients and Reflect Changes in Recommendations**
-
-- **Given** the user has ingredients registered in their refrigerator inventory
-- **When** the user selects one or more ingredients and confirms their deletion
-- **Then** the selected ingredients are removed from the inventory, and subsequent recipe recommendations reflect the updated ingredient list.
-
-**AC3 — Configure Commonly Available Ingredients**
-
-- **Given** the user is viewing the list of commonly available ingredients during onboarding or in their profile
-- **When** the user selects and saves the ingredients and seasonings they have
-- **Then** the selected information is reflected in their ingredient inventory.
-
----
-
-### US-04 — Find Recipes Using Available Ingredients [Key]
-
-**User Story**
-
-**As** a person living alone, **I want** to receive recipe recommendations that use ingredients I currently have **so that** I can easily find meals that require few additional ingredients.
-
-**Acceptance Criteria**
-
-**AC1 — Recommend Recipes Based on Available Ingredients**
-
-- **Given** the user has registered ingredients in their refrigerator inventory
-- **When** the user requests recipe recommendations
-- **Then** the app displays a list of recipes that takes the user's available ingredients into account.
-
-**AC2 — Display Missing Ingredients**
-
-- **Given** a recommended recipe requires ingredients that the user does not have
-- **When** the user views the recommendation results
-- **Then** the app indicates which ingredients are missing from that recipe.
-
----
-
-### US-05 — Find Recipes Based on Cooking Constraints
-
-**User Story**
-
-**As** a person with limited cooking equipment or food allergies, **I want** to receive recipe recommendations that take my cooking constraints into account **so that** I can identify recipes that do not fit my cooking environment or dietary restrictions.
-
-**Acceptance Criteria**
-
-**AC1 — Reflect Cooking Equipment Constraints**
-
-- **Given** the user has specified their available cooking equipment
-- **When** the user views recipe recommendations
-- **Then** the app indicates which recipes require cooking equipment the user does not have.
-
-**AC2 — Handle Food Allergy Conflicts**
-
-- **Given** the user has specified their food allergies
-- **When** the user requests recipe recommendations
-- **Then** the app excludes recipes with identified allergy conflicts based on the recipe data.
-
----
-
-### US-06 — View Recipe Details [Key]
-
-**User Story**
-
-**As** a beginner cook, **I want** to view the required ingredients and quantities, cooking steps, and cooking requirements for a recipe **so that** I can determine whether I can prepare the dish and understand how to cook it.
-
-**Acceptance Criteria**
-
-**AC1 — Display Recipe Details**
-
-- **Given** the user is viewing recommended recipes
-- **When** the user opens a recipe's detail screen
-- **Then** the user can view the required ingredients and quantities, the recipe's specified number of servings, cooking steps, and missing ingredients.
-
----
-
-### US-07 — Manage Favorite Recipes
-
-**User Story**
-
-**As** a beginner cook who wants to revisit recipes I like, **I want** to save recipes to my favorites and access them again **so that** I do not have to repeatedly search for recipes I have already found.
-
-**Acceptance Criteria**
-
-**AC1 — Add and Remove Favorites**
-
-- **Given** the user is viewing a recipe
-- **When** the user adds the recipe to favorites or removes it from favorites
-- **Then** the updated favorite status is reflected in the favorites list.
-
-**AC2 — Persist Favorite Recipes**
-
-- **Given** the user has saved one or more recipes to favorites
-- **When** the user closes and reopens the app
-- **Then** the previously saved recipes remain available in the favorites list.
-
----
-
-### US-08 — Request and Review AI Recipe Suggestions [Key]
-
-**User Story**
-
-**As** a person living alone who wants to cook using only available ingredients, **I want** to review AI-suggested recipe adjustments **so that** I can explore possible cooking methods even when some ingredients are missing.
-
-**Acceptance Criteria**
-
-**AC1 — Request AI Recipe Suggestions**
-
-- **Given** the user is viewing a recipe
-- **When** the user requests an AI recipe suggestion
-- **Then** the app requests an AI suggestion based on the user's current inventory and indicates which recipe has received a generated suggestion.
-
-**AC2 — Compare Original Recipes and AI Suggestions**
-
-- **Given** a valid AI recipe suggestion has been returned
-- **When** the user opens the corresponding recipe's detail screen
-- **Then** the user can distinguish between the original recipe and the AI suggestion.
-
-**AC3 — Handle AI Suggestion Failure**
-
-- **Given** the user has requested an AI recipe suggestion
-- **When** the app cannot generate a valid suggestion
-- **Then** the app informs the user of the failure or unavailability and preserves the original recipe.
-
----
-
-### US-09 — Discover Useful Ingredients to Add
-
-**User Story**
-
-**As** a person living alone who is unsure which ingredients to buy when grocery shopping, **I want** to know which additional ingredients would allow me to prepare more recipes **so that** I can choose versatile ingredients and avoid unnecessary purchases.
-
-**Acceptance Criteria**
-
-**AC1 — Recommend Additional Ingredients**
-
-- **Given** the user has registered ingredients in their refrigerator inventory
-- **When** the user requests additional ingredient recommendations
-- **Then** the app recommends ingredients the user does not currently have that would increase the number of recipes they could prepare if purchased, and displays the expected benefit of adding those ingredients.
+The following requirements specify externally observable product behavior and the recipe data that supports it. FR-01 through FR-09 describe the core app; FR-10 through FR-13 specify the Iteration 4 YouTube-derived recipe database.
+
+| ID | Requirement specification | Verification |
+| --- | --- | --- |
+| FR-01 | The system shall let users create and update a profile containing cooking equipment, allergy selections, and commonly available ingredients and seasonings. | Save, reopen, and update each profile field. |
+| FR-02 | The system shall accept a captured or selected photo/video for ingredient recognition and present recognition candidates for review before inventory storage. Users shall be able to remove candidates, add names manually, retry, or use manual entry when recognition fails or returns no candidates. | Exercise successful, empty, and failed recognition paths. |
+| FR-03 | The system shall let users add, view, and delete refrigerator ingredients. Saving reviewed candidates or preset ingredients shall update the inventory without unintended duplicates; recipe results shall reflect inventory changes. | Add duplicates, delete items, and request updated results. |
+| FR-04 | The system shall recommend recipes using the confirmed inventory and identify the ingredients missing for each result. | Compare results and missing-item lists against known inventories. |
+| FR-05 | The system shall identify recipes requiring unavailable cooking equipment and exclude recipes with allergy conflicts supported by recipe metadata. Unknown allergen metadata shall not be treated as evidence of safety. | Check known tool and allergy conflicts plus unknown metadata. |
+| FR-06 | For a recipe with stored details, the system shall display its ingredients, quantities when available, stated servings, cooking steps, and missing ingredients. | Inspect details for recipes with complete and partial source data. |
+| FR-07 | The system shall let users add or remove favorite recipes and retain favorite identifiers across app restarts. | Change favorites, restart, and verify the list. |
+| FR-08 | The system shall allow users to request an AI recipe adjustment based on current inventory. It shall present a valid adjustment separately from the source recipe and retain the source recipe when generation fails or is unavailable. | Verify success, distinction, and failure behavior. |
+| FR-09 | The system shall recommend currently unowned ingredients that increase the number of recipes that can be prepared and show the estimated benefit of adding each ingredient. | Compare suggestions and benefit counts with the recipe catalog. |
+| FR-10 | The system shall build and maintain a structured recipe catalog tailored to practical meals for people living alone. YouTube Data API v3 shall be used to discover recipe videos and retrieve video metadata; public video content shall be used as the source for structuring recipe ingredients, quantities when available, servings when stated, steps, and a source video identifier. | Inspect the catalog records, source identifiers, and documented ingestion process. |
+| FR-11 | The recipe catalog shall provide at least the Iteration 4 reference coverage: 124 structured recipes for 128 target dishes. The reference collection links those recipes to 365 verified YouTube video links across 353 distinct videos. These are baseline coverage counts, not a guarantee that every target dish has a usable recipe. | Count valid recipe records, target dish identifiers, and verified source links. |
+| FR-12 | The system shall store structured recipe records in a database or database-backed store and associate each record with its dish identifier and source video identifier. Invalid or incomplete records shall not be published as usable recipes. | Validate schema, references, and rejection of invalid records. |
+| FR-13 | The system shall provide recipe records to recommendation and detail functions, and shall expose the source video attribution needed to identify the originating YouTube content. | Verify recipe lookup, detail rendering, and source attribution. |
 
 ## 5. Non-functional Requirements
 
@@ -261,6 +82,9 @@ Five user stories (US-02, US-03, US-04, US-06, and US-08) are designated as key 
 | NFR-04 | Usability                     | The application must communicate loading, empty-result, and recoverable error states in plain language.                                                 | Exercise each state in an integrated build.                                                                                                                           |
 | NFR-05 | Performance (Latency)         | Photo-to-confirmation and recipe-result response times should meet numerical targets established after baseline measurements on the deployment setup.   | Record latency on representative devices and images and compare it against the established targets.                                                                   |
 | NFR-06 | Reliability (Fault Tolerance) | Failures in remote recognition or AI recipe-generation services must not prevent users from accessing their previously saved inventory and preferences. | Simulate network failures and server errors during recognition and AI recipe requests, then verify that previously saved inventory and preferences remain accessible. |
+| NFR-07 | Data provenance and compliance | Every YouTube-derived recipe record must retain its source video identifier and comply with applicable YouTube API terms for data collection, storage, refresh, display, and attribution. API credentials must remain server-side. | Audit source identifiers, data retention and refresh behavior, attribution, and credential placement against applicable terms. |
+| NFR-08 | Database integrity | Recipe records must conform to the documented schema, use stable dish identifiers, and pass validation before becoming available to users. The ingestion process must report the number of valid, rejected, and missing target records. | Run schema and referential-integrity validation and inspect ingestion counts. |
+| NFR-09 | Coverage and maintainability | The recipe dataset and its ingestion process must be maintainable as target dishes or source videos change; the 124-of-128 Iteration 4 coverage must be reproducible from the maintained dataset. | Rebuild or validate the dataset and compare its coverage report with the stored baseline. |
 
 ## 6. User Interface Requirements
 
