@@ -1,165 +1,141 @@
 # My Little Chef — Design Documentation
 
-**Team 15 · Iteration 3 · 2026-11-06 · version 0.8**
+**Team 15 · Iteration 4 · 2026-11-20 · version 1.0**
 
 **Languages:** [[English|Design-Documentation]] · [[한국어|Design-Documentation-ko]]
 
-The Android app uses ingredient names for recipe recommendations. Photo recognition runs through the server; the ID-based recipe revision service is also integrated into the app. This design reflects the Iteration 3 implementation as of 2026-11-06.
+**Implementation checkpoint:** Iteration 4 · `main` at commit [1fb701d](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/1fb701dac7875af43f6d35ce7af8094649a7bd45).
+
+This document describes the implementation at the checkpoint above. The product requirements describe a YouTube-derived recipe database as an Iteration 4 goal. The checkpoint implementation does **not** use a relational database: it loads dish and optional structured-recipe JSON files into memory. The distinction between the target and the implemented data layer is recorded below.
 
 ## Document Revision History
 
-| Version | Date       | Changes                                                                                                                           |
-| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| 0.1     | 2026-09-30 | Initial design based on the proposal and early recognition and recipe research.                                                   |
-| 0.2     | 2026-10-07 | Incorporated the Android prototype, recipe database, and TA feedback; separated current components from the proposed integration. |
-| 0.3     | 2026-10-09 | Refined the architecture, data model, draft interfaces, technology choices, and integration limits.                               |
-| 0.4     | 2026-10-20 | Implemented app/server integration, versioned catalog, AI outcome handling, current source/deployment boundary                    |
-| 0.5     | 2026-10-22 | Documented the restored name-based Android flow, separate ID revision API, deployed Oracle/PostgreSQL stack, and current schema.  |
-| 0.6     | 2026-11-03 | Revision flow: assumed seasoning list, compact request, availability check, refusal without a model call.                         |
-| 0.7     | 2026-11-03 | Video mode in the photo-recognition flow: several selected frames recognised in one request.                                      |
-| 0.8     | 2026-11-06 | Updated Android integration of AI recipe revisions, recipe image support, and request/state handling.                             |
+| Version | Date | Changes |
+| --- | --- | --- |
+| 0.1 | 2026-09-30 | Initial design based on the proposal and early recognition and recipe research. |
+| 0.2 | 2026-10-07 | Incorporated the Android prototype, recipe database, and TA feedback; separated current components from the proposed integration. |
+| 0.3 | 2026-10-09 | Refined the architecture, data model, draft interfaces, technology choices, and integration limits. |
+| 0.4 | 2026-10-20 | Documented implemented app/server integration, the versioned catalog, AI outcome handling, and current source/deployment boundaries. |
+| 0.5 | 2026-10-22 | Documented the restored name-based Android flow, separate ID revision API, Oracle/PostgreSQL deployment, and current schema. |
+| 0.6 | 2026-11-03 | Updated the revision flow with assumed seasonings, compact requests, availability checks, and refusals without a model call. |
+| 0.7 | 2026-11-03 | Added multi-frame video capture to the photo-recognition flow. |
+| 0.8 | 2026-11-06 | Updated Android integration of AI recipe revisions, recipe image support, and request/state handling. |
+| 0.9 | 2026-11-20 | Replaced the Iteration 3 database and ID-recommendation design with the YouTube-based dish architecture at checkpoint 1fb701d; documented the external recipe data pipeline and runtime limits. |
+| 1.0 | 2026-11-20 | Clarified that OpenRouter selects recommendations from the prebuilt dish catalog and does not build or populate the recipe dataset. |
 
 ## 1. System Architecture
 
 ```mermaid
 flowchart LR
-    subgraph Phone[Android client]
+    subgraph Android[Android client]
         UI[Jetpack Compose screens] --> VM[ViewModels]
-        VM --> LR[User / Fridge repositories]
-        LR <--> DS[(Preferences DataStore)]
-        VM --> NET[Retrofit / OkHttp]
-        CAM[CameraX / gallery] --> UP[IngredientAnalyzer / upload preparation]
-        UP --> NET
+        VM <--> DS[(Preferences DataStore)]
+        VM --> API[Retrofit / OkHttp]
+        CAM[CameraX / photo picker] --> FRAMES[Image preparation and frame selection]
+        FRAMES --> API
     end
-    subgraph Oracle[Oracle ARM VM]
-        subgraph Docker[Docker Compose]
-            NG[nginx :80] --> API[Uvicorn / FastAPI :8000]
-            API --> DB[(PostgreSQL 17)]
-            API --> ID[ID recommendation service]
-            ID --> DB
-            IMP[Dataset importer] --> DB
-        end
+
+    subgraph Server[Server runtime]
+        NG[nginx] --> FAST[Uvicorn / FastAPI]
+        CATALOG[dishes.json and name data] --> FAST
+        RECIPES[Optional recipes.json] --> STORE[RecipeStore in memory]
+        STORE --> FAST
+        VIDEOS[Optional dish-videos.json] --> VSTORE[VideoStore in memory]
+        VSTORE --> FAST
+        FAST --> VCACHE[In-memory video and credit caches]
     end
-    NET -->|HTTP · analyze / names recommend / ID revision| NG
-    API -->|HTTPS · vision| OR[OpenRouter]
-    ID -->|HTTPS · revision| OR
+
+    API -->|HTTP API| NG
+    FAST -->|dish suggestions / recipe revision| LLM[OpenRouter model]
+    FAST -->|image recognition when configured| VISION[Gemini or OpenRouter vision]
+    FAST -->|video validation and metadata| YT[YouTube Data API v3]
+    FAST -->|discover video candidates| SEARCH[Online web-search model]
+    TOOLS[Offline research and recipe tools] -->|recipe and video JSON copied to runtime data folder| RECIPES
+    TOOLS -->|verified video ID snapshot| VIDEOS
 ```
 
-The Kotlin app uses Compose for UI, ViewModels for screen state, CameraX for capture, and Retrofit/OkHttp/Gson for transport. User and fridge repositories persist preferences through DataStore. `AppNavHost` creates the local repositories and `RecipeViewModel`, which supports both name-based recommendations and ID-based AI recipe revisions using a local ingredient ID mapping.
+The Android application uses Kotlin, Jetpack Compose and ViewModels. User, fridge and favorite state are kept on-device in Preferences DataStore. CameraX handles photos and the five-second fridge sweep; gallery selection and manual entry are also available. Retrofit/OkHttp sends recognition, dish, recipe, video and optional usage events to the server.
 
-On the VM, nginx forwards requests to Uvicorn/FastAPI. PostgreSQL holds recipe source data; OpenRouter is configured for image recognition and server-side revision. The app calls `/analyze` for ingredient recognition, `/recipes/recommend` for ordinary recipe recommendations, and `/recipes/recommendations` for AI recipe revisions using ingredient IDs.
+The server is a FastAPI application behind nginx in Docker Compose. It loads its self-authored dish catalog and lookup data from files at startup. Structured recipes and a stored video snapshot are optional external files mounted into the runtime data folder. There is no SQL database in this checkpoint’s Compose stack.
 
-Source: [Android navigation](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/app/src/main/java/com/example/mylittlechef/navigation/AppNavHost.kt), [API client](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/app/src/main/java/com/example/mylittlechef/data/remote/MyLittleChefApi.kt), [AI revision API](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/app/src/main/java/com/example/mylittlechef/data/remote/BatchRecipeApi.kt), [application factory](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/app/main.py), [Compose](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/compose.yaml).
+At request time, OpenRouter selects dishes from the prebuilt catalog based on the user's fridge ingredients. It does not create or populate the catalog or recipe dataset. A separate on-demand endpoint can ask the model to revise one already-stored recipe; the original recipe remains available. Ingredient recognition uses the configured vision provider (mock, Gemini, or OpenRouter). Video lookup combines a web-search model with YouTube Data API v3 validation and metadata lookup. Keys stay in server configuration and are not embedded in the Android client.
 
-## 2. Runtime Data Model
+Source: [Android navigation](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/1fb701dac7875af43f6d35ce7af8094649a7bd45/android/app/src/main/java/com/example/mylittlechef/navigation/AppNavHost.kt), [Android dish API](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/1fb701dac7875af43f6d35ce7af8094649a7bd45/android/app/src/main/java/com/example/mylittlechef/data/remote/DishApi.kt), [server README](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/1fb701dac7875af43f6d35ce7af8094649a7bd45/server/README.md), [server composition](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/1fb701dac7875af43f6d35ce7af8094649a7bd45/server/app/dishes/dependencies.py), [deployment](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/1fb701dac7875af43f6d35ce7af8094649a7bd45/deploy/README.md).
 
-```mermaid
-erDiagram
-    recipe ||--o{ recipe_step : has
-    recipe ||--o{ recipe_ingredient : uses
-    ingredient ||--o{ recipe_ingredient : appears_in
-    recipe ||--o{ recipe_cooking_tool : requires
-    cooking_tool ||--o{ recipe_cooking_tool : linked_by
-    ingredient ||--o{ ingredient_allergen : contains
-    allergen ||--o{ ingredient_allergen : linked_by
-    recipe {
-        int recipe_id PK
-        string name
-        text description
-        string cuisine_type
-        string category
-        string cooking_time
-        string calories
-        string servings
-        string difficulty
-        string main_image_url
-    }
-    recipe_step {
-        int step_id PK
-        int recipe_id FK
-        int step_number
-        text instruction
-        text tip
-    }
-    ingredient {
-        int ingredient_id PK
-        string name UK
-    }
-    recipe_ingredient {
-        int recipe_ingredient_id PK
-        int recipe_id FK
-        int ingredient_id FK
-        string quantity_text
-        string ingredient_type_code
-        string ingredient_type
-        string original_name
-    }
-    cooking_tool {
-        int tool_id PK
-        string name
-    }
-    recipe_cooking_tool {
-        int recipe_id PK,FK
-        int tool_id PK,FK
-    }
-    allergen {
-        int allergen_id PK
-        string name
-    }
-    ingredient_allergen {
-        int ingredient_id PK,FK
-        int allergen_id PK,FK
-    }
-```
+## 2. Data Model and Recipe Dataset
 
-This diagram follows the eight recipe tables. `recipe_ingredient` preserves individual source rows, including repeated ingredient IDs, quantities, and type/original labels. `recipe_step` retains ordered instructions and optional tips. Servings, cooking time, calories, and quantities are source text rather than normalized numerical measurements. Tool and allergen relationships exist in the schema; the current dataset has no populated associations for these features.
+### On-device state
 
-The deployed dataset contains 537 recipes, 560 ingredients, 5,933 recipe-ingredient rows, and 2,870 steps. Recipe image URLs are stored in the `recipe` table, while image files are served separately through the `/recipe-images` endpoint. PostgreSQL uses a named volume; the API reads sources while the importer handles explicit dataset replacement. With no `DATABASE_URL`, local development uses a separate read-only SQLite file.
+Preferences DataStore holds the user profile and app state, including nickname, cooking tools, allergy selections, onboarding completion, fridge ingredients, favorite dish IDs, appearance and usage-data preference. Recipe and video response objects are held by ViewModels while the app is running; the app does not maintain a server account or synchronize personal data.
 
-DataStore holds nickname, tools, allergies, onboarding state, fridge names, and favorite recipe IDs. Recommendation objects live in the ViewModel's `seen` map. After a process restart, saved favorite IDs become displayable when their recipe objects are seen again; the app does not fetch originals by ID. AI-generated recipe adjustments are kept in the current ViewModel session and are not persisted in DataStore.
+### Server-side file model
 
-Source: [SQL schema](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/db/schema.sql), [DB engine](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/app/database.py), [local repositories](https://github.com/snuhcs-course/swpp-2026-project-team-15/tree/main/android/app/src/main/java/com/example/mylittlechef/data/local), [RecipeViewModel](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/app/src/main/java/com/example/mylittlechef/viewmodel/RecipeViewModel.kt), [AI revision session](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/app/src/main/java/com/example/mylittlechef/viewmodel/CloudRecipeRevisionSession.kt).
+| File or store | Contents and role |
+| --- | --- |
+| `server/app/dishes/dishes.json` | Self-authored dish catalog: stable dish ID, name, category, key ingredients, aliases, and ingredient relationship data. It contains dish summaries, not recipe instructions. |
+| `recipe_names.json`, `staples.json` | Ingredient-name mapping and assumed pantry items used by the suggestion and ingredient-index logic. |
+| `DISH_RECIPES` (`schema: 1`) | Optional JSON object keyed by dish ID. Each validated recipe contains a source video ID, servings when known, ingredient rows (name, amount, role), ordered steps, tips, uncertain items, caption-gap flag, and source method. |
+| `DISH_VIDEOS` (`schema: 1`) | Optional video snapshot keyed by dish ID, with `fetched_at` and YouTube video IDs. Entries older than 30 days are ignored; the server rechecks IDs before serving API metadata. |
+| In-memory stores and caches | The recipe and video files are read at startup. Video results and recipe-video title/channel credits are cached in memory for up to 24 hours; they are not written back to the files. |
+
+The runtime recipe object is keyed to a dish ID and references one source video ID. YouTube titles, channel names and thumbnails come from live YouTube Data API responses rather than being retained in the recipe file. A recipe file that fails schema validation or whose key does not match the embedded dish ID prevents server startup. If `DISH_RECIPES` is unset, dishes remain available for suggestions, but none has a stored recipe for the detail endpoint.
+
+### YouTube-derived recipe data
+
+The separate research pipeline discovers or verifies YouTube videos and uses a Gemini model to structure recipe details from public video content (or, in older records, captions). The YouTube Data API provides video metadata and validates existence/public/embed status; it does not itself return recipe instructions. Recipe and video data derived from third-party videos are kept outside Git and copied to the server by hand.
+
+At the Iteration 4 reference snapshot, the maintained research set covers 128 target dishes with 124 structured recipe records and 365 verified video links across 353 distinct videos. These are dataset coverage counts, not evidence that every recipe is complete or that the runtime server is configured with those files.
+
+**Database status:** The requirements document defines a database-backed recipe catalog as the target. At checkpoint 1fb701d the runtime uses schema-validated JSON and in-memory stores; PostgreSQL, SQL migrations, a database importer, and automatic ingestion are not part of this implementation.
+
+Sources: [dish catalog](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/1fb701dac7875af43f6d35ce7af8094649a7bd45/server/app/dishes/dishes.json), [recipe store](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/1fb701dac7875af43f6d35ce7af8094649a7bd45/server/app/dishes/recipes.py), [recipe schema](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/1fb701dac7875af43f6d35ce7af8094649a7bd45/server/app/dishes/schemas.py), [recipe collection tools and coverage](https://github.com/snuhcs-course/swpp-2026-project-team-15/tree/1fb701dac7875af43f6d35ce7af8094649a7bd45/research/experiments/dish_recipes).
 
 ## 3. Request Flows and Algorithms
 
-| Flow                              | Current behavior                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Photo recognition                 | The app prepares a photo and posts multipart `image` to `/analyze`. In video mode the capture screen records a 5 s sweep, keeps the sharpest frame of each of 10 time bins (blur gate at half the median sharpness), resizes them to 1024 px / JPEG 85 and posts them as repeated `images`; the server recognises all views in one model request. The server returns ingredient candidates; the user confirms or edits them before local fridge storage.                                                                                                                                                                                                                                                                                      |
-| App recipe recommendation         | `/recipes/recommend` accepts names, expands the existing synonyms/prepared forms, and assumes the ten configured staples. It requires at least one fridge ingredient, limits missing ingredients, and ranks by missing count, descending fridge matches, then recipe ID. No LLM revision runs on this route.                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ID recommendation and AI revision | `/recipes/recommendations` accepts registered ingredient IDs. The policy uses general matches ≥2 or main matches ≥1 and assumes water and nine configured seasonings (an editable list; other seasonings count like any ingredient). A candidate whose dish name contains an unavailable ingredient is refused in code. The others get a compact request that marks each source ingredient `owned`, `assumed` or `unavailable`, and a deterministic check rejects a revised recipe that uses an unavailable ingredient. Up to three candidates by default, five maximum, are selected for revision, sequentially unless `RECIPE_REVISION_WORKERS` is set above 1. The Android app requests revision of one candidate per explicit AI request. |
-| AI results                        | The server ID response keeps originals and per-candidate `revised`, `refused`, `failed`, or `not_attempted` states. The app displays AI revision availability in the recipe list and allows users to compare original and revised recipes in the detail screen.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Additional ingredient suggestions | `/recipes/ingredient-suggestions` accepts available ingredient names and ranks additional ingredients by the number of newly available recipes, followed by overall recipe frequency.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Flow | Checkpoint behavior |
+| --- | --- |
+| Ingredient recognition | The app sends a photo as multipart `image` or two to fifteen selected views as repeated `images` to `POST /analyze`. Sweep mode records five seconds, selects usable sharp frames and sends them in one recognition request. The server returns candidates; the user reviews and edits them before they are saved to the local fridge. |
+| Dish recommendations | `POST /dishes/suggest` receives confirmed ingredient names. The prebuilt catalog is loaded from a file; the server builds closed choices from its existing dishes, ingredient names, key ingredients and assumed staples, then asks the configured model which listed dishes fit and what is missing. The model selects from existing data; it does not create or write recipe records. The server drops invalid or duplicate names and orders accepted results by missing count while preserving model order for ties. There is no deterministic recommendation fallback if the model call fails. |
+| Recipe detail and availability | `POST /dishes/recipe` receives a dish ID and current fridge names. The server returns the stored structured recipe with each ingredient labeled `owned`, `assumed`, or `unavailable`; a known dish without a stored recipe returns 404. The app displays the recipe, source-video credit when available, ingredient availability, and cooking steps. |
+| Per-dish AI revision | `POST /dishes/revise` receives one dish ID and current ingredient names. When no ingredients are missing, the server avoids a model call. Otherwise it asks the model for a revision, retains the original, and checks the returned ingredients and changes against the source recipe before returning `revised`, `refused`, or `failed`. |
+| Video discovery and playback | `POST /dishes/videos` serves a fresh stored video snapshot when available and confirms IDs with YouTube Data API v3. Otherwise a web-search model proposes candidates and YouTube validation keeps public, embeddable videos. The response includes IDs, current titles, channels, thumbnails and a search URL. The app embeds the selected video and can show other videos or open YouTube search. |
+| Ingredient suggestions | `POST /recipes/ingredient-suggestions` uses the local dish catalog and ingredient index to rank ingredients that would complete more dishes. `GET /recipes/ingredients` supplies ingredient-name completion. |
+| Optional usage telemetry | When enabled by server configuration and the in-app setting, the app sends usage-event batches to `POST /telemetry/events`. The server can append event summaries to a JSONL file; telemetry is separate from recipe and fridge state. |
 
-The app's recommended sort preserves server order. Cooking-time and fewest-missing modes use the original client sorter. Profile tools/allergies are stored locally and are not sent in the current recommendation request. Source and AI output parsing preserve structure; neither establishes cooking safety or allergy suitability. AI revisions are requested explicitly from the recipe list, with the server selecting which recipes to revise.
+### API surface
 
-Photo resizing targets a maximum side of 2048 pixels. Resized JPEGs copy selected capture metadata without GPS; small or undecodable images retain original bytes. Mock vision replays a matching fixture; mock revision returns a labeled refusal. Live provider/model selection is explicit server configuration.
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /analyze` | Photo or multi-view ingredient recognition. |
+| `GET /dishes` | Read the dish catalog. |
+| `POST /dishes/suggest` | Recommend dishes based on ingredient names. |
+| `POST /dishes/adapt` (deprecated) | Legacy missing-ingredient substitution route retained for older clients. |
+| `GET /dishes/{id}/recipe`, `POST /dishes/recipe` | Read a stored recipe, optionally with ingredient availability. |
+| `POST /dishes/revise` | Request a validated per-dish recipe adjustment. |
+| `POST /dishes/videos` | Discover or retrieve validated YouTube videos for a dish. |
+| `GET /recipes/ingredients`, `POST /recipes/ingredient-suggestions` | Ingredient completion and additional-ingredient suggestions. |
+| `POST /telemetry/events` | Optional usage-event upload. |
 
-Source: [Name-based query](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/app/recipes/service.py), [Naming/staples](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/app/recipes/constants.py), [ID policy](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/app/recipes/policy.py), [Revision service](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/app/recipes/recommendations.py), [Photo preparation](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/app/src/main/java/com/example/mylittlechef/data/UploadImage.kt), [Seasoning policy](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/app/recipes/seasonings.py), [Ingredient recognition client](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/app/src/main/java/com/example/mylittlechef/data/IngredientAnalyzer.kt), [Recipe UI](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/app/src/main/java/com/example/mylittlechef/ui/recipe/RecipeScreen.kt), [AI revision API](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/app/src/main/java/com/example/mylittlechef/data/remote/BatchRecipeApi.kt).
+## 4. State, Failure Handling, and Limits
 
-## 4. State and Execution
+- Profile, fridge ingredients, favorites, appearance and usage-data preference are local. Recipe/video responses and AI revision state are held in the active app ViewModels.
+- Camera denial does not block manual entry or gallery selection. Recognition results remain provisional until the user saves them.
+- Dish suggestion and revision calls depend on the configured model provider. Failures are returned as API errors; the app presents retryable errors where supported.
+- A source recipe is still returned if YouTube credit lookup fails, but title/channel may be blank. Video search can fail independently of recipe retrieval.
+- The catalog and optional JSON files are loaded into process memory at startup. Changing an external file requires a server restart; there is no online database update path.
+- Recipe data may be incomplete, and model-generated revisions are suggestions, not verified cooking or allergy advice. Cooking tools and allergies are not applied to dish suggestions in this checkpoint.
+- The demo server has no user authentication or general rate limit. API credentials remain server-side. HTTP is permitted only for the demo server IP and localhost; a different production host requires HTTPS configuration.
 
-Refreshing recommendations cancels the previous coroutine and starts a name-based request. Request failures are tracked in a separate error state, and a generation counter prevents stale responses from overwriting newer results. `seen` retains recipe objects during ViewModel lifetime. AI revision results are cached during the current session, and the detail screen allows users to switch between the original recipe and an available AI suggestion.
+## 5. Deployment and Design Decisions
 
-Retrofit methods are `suspend`; file reading and photo preparation use `Dispatchers.IO`. Backend routes are synchronous `def`, so FastAPI runs them in its threadpool. Each ID recommendation loads a source snapshot, closes the DB session, and then performs external AI calls (sequentially by default, concurrently with `RECIPE_REVISION_WORKERS`). One API worker does not mean all requests are processed serially.
+| Decision | Reason and boundary |
+| --- | --- |
+| Personal state stays on device | Avoids server accounts and keeps fridge/profile/favorites separate from shared dish data. |
+| Dish catalog and recipes are files at runtime | Small, deterministic read-only inputs can be schema-validated at startup. Bulk data is mounted from an external directory and is not committed. This is the current implementation, not the database target in the requirements. |
+| YouTube metadata is looked up live | The recipe file retains only video IDs; title/channel metadata is fetched and cached temporarily rather than stored indefinitely. |
+| AI services are server-owned | Keeps API keys out of the APK and allows deployment to choose mock or live providers. |
+| Compose deployment has no database service | nginx proxies to one FastAPI/Uvicorn service. Recipe/video files are mounted read-only; optional telemetry has a separate writable directory. |
 
-The app client uses a 150-second read timeout. nginx allows 30 seconds between upstream reads on the name route and 210 seconds on recognition/ID revision routes. The ID adapter's default per-call timeout is 60 seconds; maximum-five sequential attempts need their own end-to-end budget. AI revision calls are initiated separately from ordinary recipe recommendations.
+The reference deployment uses Docker Compose with nginx and FastAPI/Uvicorn; it has no database service, authentication, or general API rate limit. The team demo uses HTTP on port 80. Runtime secrets are supplied through a protected environment file, and recipe/video artifacts are supplied separately from the source checkout.
 
-Source: [RecipeViewModel](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/app/src/main/java/com/example/mylittlechef/viewmodel/RecipeViewModel.kt), [AI revision session](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/app/src/main/java/com/example/mylittlechef/viewmodel/CloudRecipeRevisionSession.kt), [Ingredient recognition client](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/app/src/main/java/com/example/mylittlechef/data/IngredientAnalyzer.kt), [API client](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/android/app/src/main/java/com/example/mylittlechef/data/remote/MyLittleChefApi.kt), [API routes](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/app/recipes/router.py), [Revision service](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/app/recipes/recommendations.py), [nginx configuration](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/deploy/nginx.conf), [AI revision adapter](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/recipe_revision/adapters.py).
-
-## 5. Deployment and Decisions
-
-| Decision                                           | Reason and boundary                                                                                                                    |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Local personal state; server recipe sources        | Keeps the current app's persistence behavior while sharing one source dataset. No server account synchronization is implemented.       |
-| Two recommendation contracts                       | Preserves the contributor name-based recommendation flow alongside the integrated ID/revision core with their distinct policies.       |
-| PostgreSQL deployment; SQLite development          | Shares the repository boundary while keeping deployment persistence outside the API image.                                             |
-| Server-owned AI providers                          | Keeps credentials outside the APK and allows explicit mock/live selection.                                                             |
-| Locked runtime image and exact revision deployment | `uv.lock` defines dependencies; CI checks server, Android, and ARM runtime. CD uses the successful main-push SHA and readiness checks. |
-
-The deployed development endpoint uses HTTP port 80. Only nginx publishes a host port; API/DB communicate on the Compose network. Debug/cloudTest permit the configured development address. Release distribution requires a domain/TLS configuration and an explicit HTTPS endpoint.
-
-`/health` checks API liveness. `/ready` loads a nonempty complete recipe source through `load_catalog([], 204)` and checks the assumed water ID exists; PG import separately validates its water name. Dataset reset takes a backup and replaces tables transactionally. Code/image rollback and dataset restoration are separate operations.
-
-Deployment checks for `1962267` confirmed liveness, readiness, and the name-based recommendation route; that deployment did not reset the DB or make paid AI calls. See [[Testing Documentation|Testing-Documentation]] for measured scope, [[API Reference|API-Reference]] for contracts, and [[Research Records|Research-Records]] for earlier experiments.
-
-Source: [Dockerfile](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/Dockerfile), [nginx](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/deploy/nginx.conf), [deployment guide](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/deploy/README.md), [CD workflow](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/.github/workflows/deploy.yml), [dataset importer](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/main/server/db/postgres.py).
+See [[Testing Documentation|Testing-Documentation]] for checks at the checkpoint, [[API Reference|API-Reference]] for request/response contracts, and [[Research Records|Research-Records]] for data collection and evaluation history.
