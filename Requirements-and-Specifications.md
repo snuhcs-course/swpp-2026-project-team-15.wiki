@@ -1,10 +1,10 @@
 # My Little Chef — Requirements and Specifications
 
-**Team 15 · Iteration 4 · 2026-11-20 · version 0.8**
+**Team 15 · Iteration 4 · 2026-11-20 · version 0.9**
 
 **Languages:** [[English|Requirements-and-Specifications]] · [[한국어|Requirements-and-Specifications-ko]]
 
-The Korean companion reflects the same Iteration 4 requirements (version 0.8).
+The Korean companion reflects the same Iteration 4 requirements (version 0.9).
 
 **Scope:** The requirements below describe the intended product. Implementation and testing details are documented separately.
 
@@ -22,6 +22,7 @@ The Korean companion reflects the same Iteration 4 requirements (version 0.8).
 | 0.6     | 2026-10-22 | Updated current implementation status, contributor user flow and Oracle deployment checkpoint; retained stories/AC                |
 | 0.7     | 2026-11-06 | Refined user stories and acceptance criteria; revised non-functional requirements; updated the UI flow.                           |
 | 0.8     | 2026-11-20 | Replaced user stories with testable functional specifications; added YouTube-derived recipe database requirements and Iteration 4 checkpoint. |
+| 0.9     | 2026-11-20 | Merged the user flow into this document and updated the UI and navigation to match the Iteration 4 Android app. |
 
 ## 1. Project Abstract
 
@@ -86,38 +87,58 @@ The following requirements specify externally observable product behavior and th
 | NFR-08 | Database integrity | Recipe records must conform to the documented schema, use stable dish identifiers, and pass validation before becoming available to users. The ingestion process must report the number of valid, rejected, and missing target records. | Run schema and referential-integrity validation and inspect ingestion counts. |
 | NFR-09 | Coverage and maintainability | The recipe dataset and its ingestion process must be maintainable as target dishes or source videos change; the 124-of-128 Iteration 4 coverage must be reproducible from the maintained dataset. | Rebuild or validate the dataset and compare its coverage report with the stored baseline. |
 
-## 6. User Interface Requirements
+## 6. User Interface Requirements and User Flow
 
-The flow below summarizes intended transitions and failure paths. It is based on the current Android screen structure and [team Figma design](https://www.figma.com/design/bxDeYMiAzC9LY7oHNj2OQV/my-little-chef?t=4IKrs5VSkKNKfJMZ-1).
+This section combines the former User Flow page with the UI requirements. It describes the Android navigation and visible behavior at the Iteration 4 checkpoint [1fb701d](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/1fb701dac7875af43f6d35ce7af8094649a7bd45). The FR table defines intended product behavior; this section records the corresponding app flow and its current limits. It is based on the Android source, not a claim that every flow has passed UAT.
 
 ```mermaid
-flowchart LR
-    A[Onboarding / Profile] --> B[Digital Fridge]
-    B --> C[Camera / Video / Gallery]
-    C --> D[Review Ingredient Candidates]
-    D -->|Confirm and save| B
-    D -->|Failure or no candidates| E[Retry / Manual Entry]
-    E --> B
-    B --> F[Recipe Results]
-    F --> G[Recipe Detail]
-    F -->|Request AI Revision| F
-    G --> H[Favorites]
-    B -->|Request Ingredient Suggestions| I[Ingredient Suggestions]
+flowchart TD
+    A[First launch] --> B[Onboarding]
+    B --> C[Main app]
+    C --> D[Fridge tab]
+    C --> J[Recipes tab]
+    C --> P[My Info tab]
+    D -->|Add photo or video| E[Capture]
+    D -->|Add manually| H[Manual entry]
+    E -->|Capture, gallery, or 5-second sweep| F[Review recognized ingredients]
+    F -->|Save confirmed list| D
+    F -->|Retake| E
+    F -->|Correct, add, or recognition failure| H
+    H -->|Save| D
+    D -->|Additional ingredient suggestions| G[Suggestion sheet]
+    G -->|Add a suggestion| D
+    D -->|Manage and remove| D
+    J --> K[Recommended dishes]
+    J --> L[Favorites]
+    K -->|Search loaded results, sort, bookmark, or hide| K
+    K --> M[Recipe detail]
+    L --> M
+    M --> N[Play source or other YouTube videos]
+    M --> O[Request per-dish AI adjustment]
+    O --> Q[Review adjustment or keep original]
+    M --> R[Cooking complete]
+    R --> S[Select consumed ingredients]
+    S --> D
+    P --> T[Edit profile, pantry, appearance, usage setting, or reset data]
 ```
 
-| Screen               | Allowed user input and action                                                                | Next screen or failure handling                                                           |
-| -------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Onboarding/Profile   | Nickname, cooking tools, allergies, commonly available ingredients and seasonings; save/edit | Digital refrigerator; show validation for invalid or missing required input               |
-| Digital Refrigerator | View, add, remove confirmed ingredients; start capture; request ingredient suggestions       | Camera/video/gallery or manual add; ingredient suggestions; show empty-inventory guidance |
-| Camera/Video/Gallery | Capture or choose an image, or record a video; submit                                        | Recognition review; show permission, upload, and analysis errors                          |
-| Recognition Review   | Confirm, remove, or add ingredient candidates                                                | Digital refrigerator; show retry/manual entry for zero candidates                         |
-| Recipe Results       | Inspect labels, filter/sort, request AI revision, save                                       | Recipe detail; show no-feasible-recipe explanation                                        |
-| Recipe Detail        | Read ingredients, amounts, servings, steps, missing items, adjustments                       | Back to results; clearly separate original and suggested content                          |
-| Favorites            | Open or remove saved recipes                                                                 | Recipe detail; show an empty-favorites state                                              |
+| Screen or area | Current input and behavior | Navigation and states |
+| --- | --- | --- |
+| Onboarding | Enter a nickname and choose or skip cooking tools and allergies; select pantry basics and seasonings. | Completing onboarding opens the main app. Saved user and fridge data are local. |
+| Main navigation | Three bottom tabs: **냉장고**, **레시피**, and **내 정보**. | Tab state is retained when switching tabs. |
+| Fridge | View ingredient shelves and count; sort and filter by category; manage selected ingredients; undo a recent removal; open additional-ingredient suggestions. | Add opens capture or manual entry. Empty inventory has guidance. Suggestions can be added to the fridge. |
+| Capture and entry | Take a photo, choose a gallery image, sweep the fridge for five seconds to select frames, or enter ingredient names manually. | Camera permission can be granted in system settings. Captured or selected media opens the review sheet. |
+| Ingredient review | Review, correct, remove, or add recognized candidates before saving. | Saving returns to the fridge. Users can retake, switch to manual entry, or retry after recoverable recognition errors. Unsaved candidates do not change inventory. |
+| Recipe list | Browse server-suggested dishes; search within the loaded results; sort, bookmark, or swipe to hide a result and undo. A separate **즐겨찾기** tab lists saved dishes. | Loading, retryable error, empty-fridge, no-match, no-search-result, and empty-favorites states are shown. Selecting a card opens detail. |
+| Recipe detail | View the structured recipe, ingredient availability, quantities when provided, servings when stated, steps, tips, source video credit, and other videos. Request an AI adjustment for the selected dish and switch between the suggestion and original. | Recipe/video loading and retry states are available. The user may play the source or another video, or return to the list. |
+| Cooking completion | Select which owned ingredients were consumed after cooking. | Only selected items are removed; the removal can be undone. |
+| My Info | Edit nickname, tools, allergies, pantry items, appearance, and usage-data setting; reset app data. | Profile edits return to the profile screen; reset requires confirmation. |
 
-### Current screens and transitions
+### Current behavior boundaries
 
-[[User Flow|User-Flow]] records the current contributor app screens, actions and
-implemented failure paths. The diagram above describes the intended product;
-remaining acceptance criteria are not represented as completed UI.
-Earlier Iteration2 integration sketches remain in [[Iteration-2-Implementation-Notes]].
+- Cooking tools and allergies can be saved, but the current dish suggestions do not filter on them; the recipe detail explicitly asks users to check these constraints themselves.
+- Recipe-name search filters the dishes already loaded in the recommendation list; it is not a search over the full catalog.
+- AI adjustment is requested for one selected dish. The original recipe remains available, and the UI labels the adjusted version as an AI suggestion.
+- Recipe video title and channel credit are looked up from YouTube when available. Other videos and a YouTube search link are available in recipe detail.
+- Onboarding and local user data are distinct from server recipe data. The recipe list can show loading, retryable errors, and empty states.
+
