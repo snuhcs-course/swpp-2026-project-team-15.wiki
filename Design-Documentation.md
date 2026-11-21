@@ -64,7 +64,7 @@ The runtime recipe object is keyed to a dish ID and references one source video 
 
 The separate research pipeline discovers or verifies YouTube videos and uses a Gemini model to structure recipe details from public video content (or, in older records, captions). The YouTube Data API provides video metadata and validates existence/public/embed status; it does not itself return recipe instructions. Recipe and video data derived from third-party videos are kept outside Git and copied to the server by hand.
 
-At the Iteration 4 reference snapshot, the maintained research set covers 128 target dishes with 124 structured recipe records and 365 verified video links across 353 distinct videos. These are dataset coverage counts, not evidence that every recipe is complete or that the runtime server is configured with those files.
+At the Iteration 4 reference snapshot, the maintained research set covers 128 target dishes with 128 structured recipe records and 450 verified video links across 440 distinct videos. These are dataset coverage counts, not evidence that every recipe is complete or that the runtime server is configured with those files.
 
 **Database status:** The requirements document defines a database-backed recipe catalog as the target. At checkpoint 1fb701d the runtime uses schema-validated JSON and in-memory stores; PostgreSQL, SQL migrations, a database importer, and automatic ingestion are not part of this implementation.
 

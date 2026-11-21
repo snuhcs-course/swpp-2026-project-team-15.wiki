@@ -13,10 +13,10 @@ Cycle 1 ran on 2026-11-16. The evaluator accepted all 71 executed scenarios, whi
 | Before UAT Cycle 2 — Iteration 4 remaining work | Clarify the minimum-selection rule for cooking constraints; decide whether to show an “already added” message for duplicate ingredients; define the photo-recognition latency SLO and measurement method. | Planned; owner and date TBD |
 | Before UAT Cycle 2 | Expand scenario steps with boundary values, multi-step state changes, negative/error/recovery paths; map scenarios to formal acceptance-criterion IDs; record the app/backend build. | Planned; owner and date TBD |
 | UAT Cycle 2 | Re-run against a named build; attach screenshots or logs; capture observed results and satisfaction; retest any changes from Cycle 1 feedback. | Pending; owner and date TBD |
-| Before Iteration 4 submission | Update acceptance decisions, fix or carry over open issues, and include the completed UAT workbook plus the [After UAT summary](After-UAT-Cycle-1). | Pending; owner and date TBD |
+| Before Iteration 4 submission | Update acceptance decisions, fix or carry over open issues, and include the completed UAT workbook and the UAT summary in [[Testing Documentation|Testing-Documentation]]. | Pending; owner and date TBD |
 | Iteration 5 backlog, unless brought forward | Revisit unresolved HE topics including expiry/quantity tracking, clearer error recovery, AI progress/help, visual localization of recognized items, and recommendation usefulness. | Carry-over candidates; scope/owner/date TBD |
 
-The detailed Cycle 1 findings and evidence limits are in [[Testing Documentation|Testing-Documentation]] and [After UAT — Cycle 1](After-UAT-Cycle-1). The [team schedule spreadsheet](https://docs.google.com/spreadsheets/d/1yPhCE9JO4yCT3sBmM0J7XwLPChvMKI4ER1keE1YTvek/edit?gid=1533464390#gid=1533464390) was not available as a connected document in this session; this Wiki schedule has been updated, and the external sheet still needs synchronization.
+The detailed Cycle 1 findings and evidence limits are in [[Testing Documentation|Testing-Documentation]]. The [team schedule spreadsheet](https://docs.google.com/spreadsheets/d/1yPhCE9JO4yCT3sBmM0J7XwLPChvMKI4ER1keE1YTvek/edit?gid=1533464390#gid=1533464390) was not available as a connected document in this session; this Wiki schedule has been updated, and the external sheet still needs synchronization.
 
 ## Coordination records
 
