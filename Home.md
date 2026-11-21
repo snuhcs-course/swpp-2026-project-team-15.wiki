@@ -30,7 +30,7 @@ Implementation checkpoint: see [[Design Documentation|Design-Documentation]] for
 - [[Iteration 1|AI-Collaboration-Report-Iteration-1]] — team report and linked contributor input records.
 - [[Iteration 2|AI-Collaboration-Report-Iteration-2]] — team report and linked contributor input records.
 - [[Iteration 3|AI-Collaboration-Report-Iteration-3]] — team report and linked contributor input records.
-- Iteration 4 team report: to be prepared at the end of the iteration.
+- [[Iteration 4|AI-Collaboration-Report-Iteration-4]] — team report and linked individual records.
 
 ## Resources
 
