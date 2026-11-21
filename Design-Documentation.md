@@ -26,34 +26,9 @@ This document describes the implementation at the checkpoint above. The product 
 
 ## 1. System Architecture
 
-```mermaid
-flowchart LR
-    subgraph Android[Android client]
-        UI[Jetpack Compose screens] --> VM[ViewModels]
-        VM <--> DS[(Preferences DataStore)]
-        VM --> API[Retrofit / OkHttp]
-        CAM[CameraX / photo picker] --> FRAMES[Image preparation and frame selection]
-        FRAMES --> API
-    end
+![System architecture](images/architecture-en.svg)
 
-    subgraph Server[Server runtime]
-        NG[nginx] --> FAST[Uvicorn / FastAPI]
-        CATALOG[dishes.json and name data] --> FAST
-        RECIPES[Optional recipes.json] --> STORE[RecipeStore in memory]
-        STORE --> FAST
-        VIDEOS[Optional dish-videos.json] --> VSTORE[VideoStore in memory]
-        VSTORE --> FAST
-        FAST --> VCACHE[In-memory video and credit caches]
-    end
-
-    API -->|HTTP API| NG
-    FAST -->|dish suggestions / recipe revision| LLM[OpenRouter model]
-    FAST -->|image recognition when configured| VISION[Gemini or OpenRouter vision]
-    FAST -->|video validation and metadata| YT[YouTube Data API v3]
-    FAST -->|discover video candidates| SEARCH[Online web-search model]
-    TOOLS[Offline research and recipe tools] -->|recipe and video JSON copied to runtime data folder| RECIPES
-    TOOLS -->|verified video ID snapshot| VIDEOS
-```
+*Figure 1. Software stack and data flow: the Android client, the team server on Oracle Cloud (nginx and the API container under Docker Compose), the external services, and CI/CD. Icons: Simple Icons (CC0); trademarks identify the technologies only.*
 
 The Android application uses Kotlin, Jetpack Compose and ViewModels. User, fridge and favorite state are kept on-device in Preferences DataStore. CameraX handles photos and the five-second fridge sweep; gallery selection and manual entry are also available. Retrofit/OkHttp sends recognition, dish, recipe, video and optional usage events to the server.
 
@@ -83,6 +58,10 @@ The runtime recipe object is keyed to a dish ID and references one source video 
 
 ### YouTube-derived recipe data
 
+![Offline data pipeline](images/data-pipeline-en.svg)
+
+*Figure 2. How the dish videos and recipes were prepared offline. Counts as of 2026-11-21 (served data files and research records). Relevance was screened automatically (two model judges and a review pass).*
+
 The separate research pipeline discovers or verifies YouTube videos and uses a Gemini model to structure recipe details from public video content (or, in older records, captions). The YouTube Data API provides video metadata and validates existence/public/embed status; it does not itself return recipe instructions. Recipe and video data derived from third-party videos are kept outside Git and copied to the server by hand.
 
 At the Iteration 4 reference snapshot, the maintained research set covers 128 target dishes with 124 structured recipe records and 365 verified video links across 353 distinct videos. These are dataset coverage counts, not evidence that every recipe is complete or that the runtime server is configured with those files.
@@ -102,6 +81,10 @@ Sources: [dish catalog](https://github.com/snuhcs-course/swpp-2026-project-team-
 | Video discovery and playback | `POST /dishes/videos` serves a fresh stored video snapshot when available and confirms IDs with YouTube Data API v3. Otherwise a web-search model proposes candidates and YouTube validation keeps public, embeddable videos. The response includes IDs, current titles, channels, thumbnails and a search URL. The app embeds the selected video and can show other videos or open YouTube search. |
 | Ingredient suggestions | `POST /recipes/ingredient-suggestions` uses the local dish catalog and ingredient index to rank ingredients that would complete more dishes. `GET /recipes/ingredients` supplies ingredient-name completion. |
 | Optional usage telemetry | When enabled by server configuration and the in-app setting, the app sends usage-event batches to `POST /telemetry/events`. The server can append event summaries to a JSONL file; telemetry is separate from recipe and fridge state. |
+
+![Revision check flow](images/revision-flow-en.svg)
+
+*Figure 3. Checks around one recipe revision. A broken answer is asked again once and is otherwise returned as failed, never repaired silently.*
 
 ## 4. API Reference
 

@@ -68,6 +68,19 @@ The Cycle 1 UAT figures in Testing Documentation describe the recorded evaluator
 
 ## Jaehyuk Choi
 
-### AI-assisted work
+**Tool:** Claude Code (Sonnet 5.5, then Opus 5.5)
 
-Used AI assistance to build a recipe database based on YouTube content.
+### AI-assisted work and human decisions
+
+- Replaced the recipe database for the ONE Store release. Jaehyuk fixed the architecture: the phone builds the ingredient list, the server lets the model choose from a stored list of 128 dish names, stored YouTube links are only re-checked for playability at serving time, and the phone shows cards. Claude Code implemented it in [PR #25](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/25) (merged as [1fb701d](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/1fb701d)).
+- Directed research-first changes: each issue was reproduced, measured and only then fixed, without fixed pass/fail thresholds. Examples are closed answer choices ([5c6313e](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/5c6313e)), the 36-dish cap ([842b12a](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/842b12a)), recipes structured from the videos ([f59f931](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/f59f931)) and the re-implemented revision ([bc0fb22](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/bc0fb22), [2828d4a](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/2828d4a)).
+- Set the merge rule for #24 (Hyeokjun's screens, the new server's data), the scope cuts (drop Shorts, Korean input first) and approved pushes, the server migration to port 80 and the kept auto-deploy ([1e24f05](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/1e24f05)).
+
+### Representative clarifications
+
+- “magicnumber로 판단기준세우지말고 다 수치 보고 해석해” — report all numbers and interpret them instead of pass/fail thresholds.
+- “UI는 혁준님 것을 우선하되, 서버동작이 달라져 지원 불가능것만 제외하고, …” — keep Hyeokjun's UI; hide only what the new server cannot support.
+
+### Error and correction
+
+Labels described as hand labels were made by the AI agent, and a "run-to-run variation" claim was really a prompt-variant effect; an independent review caught both and the records were corrected ([58e8121](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/58e8121)). AI edits to hash-protected contributor tests were restored ([98c22b1](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/98c22b1), [77968cb](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/77968cb)). Jaehyuk did not edit code by hand; repair time was not recorded.

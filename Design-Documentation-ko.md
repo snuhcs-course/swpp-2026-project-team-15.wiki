@@ -26,34 +26,9 @@
 
 ## 1. 시스템 구조
 
-```mermaid
-flowchart LR
-    subgraph Android[Android 앱]
-        UI[Jetpack Compose 화면] --> VM[ViewModel]
-        VM <--> DS[(Preferences DataStore)]
-        VM --> API[Retrofit / OkHttp]
-        CAM[CameraX / 사진 선택기] --> FRAMES[이미지 준비 및 프레임 선택]
-        FRAMES --> API
-    end
+![시스템 구조](images/architecture-en.svg)
 
-    subgraph Server[서버 런타임]
-        NG[nginx] --> FAST[Uvicorn / FastAPI]
-        CATALOG[dishes.json 및 이름 데이터] --> FAST
-        RECIPES[선택적 recipes.json] --> STORE[메모리 RecipeStore]
-        STORE --> FAST
-        VIDEOS[선택적 dish-videos.json] --> VSTORE[메모리 VideoStore]
-        VSTORE --> FAST
-        FAST --> VCACHE[메모리 영상·크레딧 캐시]
-    end
-
-    API -->|HTTP API| NG
-    FAST -->|요리 추천·레시피 수정| LLM[OpenRouter 모델]
-    FAST -->|설정된 경우 이미지 인식| VISION[Gemini 또는 OpenRouter Vision]
-    FAST -->|영상 확인 및 메타데이터| YT[YouTube Data API v3]
-    FAST -->|영상 후보 탐색| SEARCH[온라인 검색 모델]
-    TOOLS[오프라인 연구·레시피 도구] -->|레시피·영상 JSON을 런타임 데이터 폴더에 복사| RECIPES
-    TOOLS -->|검증된 영상 ID 스냅샷| VIDEOS
-```
+*그림 1. 소프트웨어 구성과 데이터 흐름: Android 앱, Oracle Cloud의 팀 서버(Docker Compose 위의 nginx와 API 컨테이너), 외부 서비스, CI/CD. 아이콘: Simple Icons(CC0), 상표는 기술을 가리키는 용도로만 사용.*
 
 Android 앱은 Kotlin, Jetpack Compose와 ViewModel을 사용한다. 사용자·냉장고·즐겨찾기 상태는 기기의 Preferences DataStore에 보관한다. CameraX는 사진과 5초간 훑기 촬영을 처리하며, 갤러리 선택과 직접 입력도 지원한다. Retrofit/OkHttp가 인식·요리·레시피·영상 및 선택적 사용량 이벤트 요청을 서버로 보낸다.
 
@@ -83,6 +58,10 @@ Preferences DataStore는 닉네임, 조리도구, 알레르기 선택, 온보딩
 
 ### YouTube 기반 레시피 데이터
 
+![데이터 준비 과정](images/data-pipeline-en.svg)
+
+*그림 2. 요리 영상과 레시피를 미리 준비한 과정. 수치는 2026-11-21 기준(서비스 중인 데이터 파일과 연구 기록)이다. 관련성은 자동으로 걸렀다(판정 모델 두 개와 검토 한 번).*
+
 별도 연구 절차가 YouTube 영상을 탐색·검증하고 Gemini 모델을 사용해 공개 영상 내용(또는 이전 레코드에서는 자막)에서 레시피를 구조화한다. YouTube Data API는 영상 메타데이터를 제공하고 영상이 존재·공개·임베드 가능한지 검증하는 데 사용하며 조리법 자체를 반환하지 않는다. 제3자 영상에서 파생한 레시피·영상 데이터는 Git 외부에 두고 서버에 수동 복사한다.
 
 Iteration 4 기준 연구 데이터는 대상 요리 128개 중 구조화 레시피 124개와 고유 영상 353개에 해당하는 검증된 영상 링크 365개를 포함한다. 이는 데이터셋 커버리지 수치다. 모든 레시피가 완전하다는 뜻도, 해당 파일이 런타임 서버에 설정됐다는 뜻도 아니다.
@@ -102,6 +81,10 @@ Iteration 4 기준 연구 데이터는 대상 요리 128개 중 구조화 레시
 | 영상 탐색과 재생 | `POST /dishes/videos`는 최신 저장 영상 스냅샷이 있으면 이를 사용하고 YouTube Data API v3로 ID를 확인한다. 없거나 오래된 경우 온라인 검색 모델이 후보를 찾고 YouTube API가 공개·임베드 가능 여부를 확인한다. 응답에는 ID, 최신 제목·채널명·썸네일과 검색 URL이 포함된다. 앱은 선택 영상을 임베드하고 다른 영상을 보여주거나 YouTube 검색을 연다. |
 | 재료 추천 | `POST /recipes/ingredient-suggestions`는 요리 카탈로그와 재료 색인을 이용해 더 많은 요리를 완성하게 하는 재료를 정렬한다. `GET /recipes/ingredients`는 재료 이름 자동 완성을 제공한다. |
 | 선택적 사용량 텔레메트리 | 서버 설정과 앱 내 설정이 켜져 있으면 `POST /telemetry/events`로 사용량 이벤트 묶음을 보낸다. 서버는 이벤트 요약을 JSONL 파일에 추가할 수 있으며 레시피·냉장고 데이터와 분리한다. |
+
+![레시피 바꾸기 점검 흐름](images/revision-flow-en.svg)
+
+*그림 3. 레시피 바꾸기 한 번에 거치는 점검. 잘못된 답은 한 번 다시 묻고, 그래도 안 되면 실패로 돌려주며 몰래 고치지 않는다.*
 
 ## 4. API 명세
 
