@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 172" width="1000" height="172" font-family="Lato, 'Noto Sans', Helvetica, Arial, sans-serif">
+  <rect width="1000" height="172" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2e6b4f"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #2e6b4f; stroke-width: 1.4; }
+      .boxs { fill: #eef5f1; stroke: #2e6b4f; stroke-width: 1.4; }
+      .h { fill: #1f2933; font-size: 17px; font-weight: 700; }
+      .t { fill: #1f2933; font-size: 14px; }
+      .flow { stroke: #2e6b4f; stroke-width: 2; fill: none; marker-end: url(#arr); }
+      .no { fill: #fff6e8; stroke: #b7791f; stroke-width: 1.2; }
+      .noh { fill: #8a5a12; font-size: 14px; font-weight: 700; }
+      .not { fill: #5a3d0c; font-size: 14px; }
+    </style>
+  </defs>
+
+  <rect class="box" x="16" y="16" width="220" height="140" rx="10"/>
+  <text x="32" y="46" class="h">Tester's phone</text>
+  <text x="32" y="76" class="t">Sends events only after</text>
+  <text x="32" y="96" class="t">the tester opts in</text>
+  <text x="32" y="124" class="t">Crash records go at</text>
+  <text x="32" y="144" class="t">the next launch</text>
+
+  <path class="flow" d="M236 86 H272"/>
+
+  <rect class="box" x="276" y="16" width="240" height="140" rx="10"/>
+  <text x="292" y="46" class="h">Team server</text>
+  <text x="292" y="76" class="t">Accepts only known events</text>
+  <text x="292" y="96" class="t">and fields</text>
+  <text x="292" y="124" class="t">Logs path, status and time</text>
+  <text x="292" y="144" class="t">of every request</text>
+
+  <path class="flow" d="M516 86 H552"/>
+
+  <rect class="boxs" x="556" y="16" width="200" height="140" rx="10"/>
+  <text x="572" y="46" class="h">One usage file</text>
+  <text x="572" y="76" class="t">Team-only access</text>
+  <text x="572" y="104" class="t">Deleted after</text>
+  <text x="572" y="124" class="t">the evaluation</text>
+
+  <path class="flow" d="M756 86 H792"/>
+
+  <rect class="box" x="796" y="16" width="188" height="140" rx="10"/>
+  <text x="812" y="46" class="h">Summary</text>
+  <text x="812" y="76" class="t">Beta version and</text>
+  <text x="812" y="96" class="t">dates only</text>
+  <text x="812" y="124" class="t">Results go to the</text>
+  <text x="812" y="144" class="t">Testing Documentation</text>
+</svg>

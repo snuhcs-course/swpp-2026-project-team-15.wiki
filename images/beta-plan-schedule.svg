@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 296 1000 150" width="1000" height="150" font-family="Lato, 'Noto Sans', Helvetica, Arial, sans-serif">
+  <rect y="296" width="1000" height="150" fill="#ffffff"/>
+  <defs>
+    <style>
+      .card { fill: #ffffff; stroke: #2e6b4f; stroke-width: 1.4; }
+      .band { fill: #2e6b4f; }
+      .tag { fill: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; }
+      .title { fill: #1f2933; font-size: 18px; font-weight: 700; }
+      .crit { fill: #1f2933; font-size: 14.5px; }
+      .num { fill: #2e6b4f; font-weight: 700; }
+      .axis { stroke: #9aa5ae; stroke-width: 1.5; }
+      .tick { fill: #2e6b4f; }
+      .date { fill: #2e6b4f; font-size: 13px; font-weight: 700; }
+      .lbl { fill: #1f2933; font-size: 13.5px; }
+      .sub { fill: #5f6b76; font-size: 12.5px; }
+      .beta { fill: #2e6b4f; opacity: 0.14; }
+      .prep { fill: #9aa5ae; opacity: 0.18; }
+      .head { fill: #5f6b76; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; }
+    </style>
+  </defs>
+<!-- Timeline: 28 Nov (x=60) to 14 Dec (x=940), 55 px per day -->
+  
+  <rect class="prep" x="225" y="350" width="330" height="22" rx="4"/>
+  <rect class="beta" x="555" y="338" width="275" height="46" rx="6"/>
+  <line class="axis" x1="60" y1="361" x2="940" y2="361"/>
+
+  <circle class="tick" cx="115" cy="361" r="6"/>
+  <text x="115" y="318" class="date" text-anchor="middle">29 Nov</text>
+  <text x="115" y="335" class="lbl" text-anchor="middle">Plan published</text>
+
+  <circle class="tick" cx="170" cy="361" r="6"/>
+  <text x="170" y="402" class="date" text-anchor="middle">30 Nov</text>
+  <text x="170" y="419" class="lbl" text-anchor="middle">Alpha in class</text>
+  <text x="170" y="435" class="sub" text-anchor="middle">usage data check</text>
+
+  <text x="390" y="402" class="date" text-anchor="middle">1–6 Dec</text>
+  <text x="390" y="419" class="lbl" text-anchor="middle">Fixes and invitations</text>
+  <text x="390" y="435" class="sub" text-anchor="middle">one-page tester guide</text>
+
+  <text x="692" y="318" class="date" text-anchor="middle">7–11 Dec · Beta</text>
+  <text x="692" y="335" class="lbl" text-anchor="middle">own phones, unassisted</text>
+
+  <circle class="tick" cx="720" cy="361" r="6"/>
+  <text x="720" y="402" class="date" text-anchor="middle">9–10 Dec</text>
+  <text x="720" y="419" class="lbl" text-anchor="middle">Survey and calls</text>
+  <text x="720" y="435" class="sub" text-anchor="middle">poster data on 10 Dec</text>
+
+  <circle class="tick" cx="885" cy="361" r="6"/>
+  <text x="900" y="318" class="date" text-anchor="middle">13 Dec</text>
+  <text x="900" y="335" class="lbl" text-anchor="middle">Analysis → Wiki</text>
+</svg>
