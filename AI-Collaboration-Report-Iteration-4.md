@@ -1,5 +1,7 @@
 # AI Collaboration Report — Iteration 4
 
+**Languages:** [[English|AI-Collaboration-Report-Iteration-4]] · [[한국어|AI-Collaboration-Report-Iteration-4-ko]]
+
 **Period:** 2026-11-09 to 2026-11-20  
 **Tools:** Codex (model/version varied by session; versions are identified only where recorded)
 
@@ -17,16 +19,11 @@
 ## 2. Selected prompt history
 
 - **Soohyun, 2026-11-11:** “서로 다른 ID의 레시피라도 실질적으로 동일할 수 있으니, 원본은 보존하되 추후 중복 검수가 필요하다는 걸 명세에 분명히 반영해.” This clarified that deduplication must preserve source records for later review.
-- **Soohyun, 2026-11-14:** “한 레시피 당 재시도 횟수 넘어가면, 그 다음 후보로 넘어가 근데 연속적으로 레시피들이 실패하면 중단하고 알리도록.” This set candidate-level retry and consecutive-failure stop behavior.
-- **Soohyun, 2026-11-20:** “request_prepared 상태의 미확인 요청도 HTTP-attempt budget에 포함하는 것으로 명시하고, task 1 구현 시작해.” This made the Runner's request accounting rule explicit.
-- **Hyeokjun, 2026-11-11:** “실제 위치 정보가 없는 경우 임의의 인식 상자를 만들어 표시하지 마.” This constrained recognition review to evidence actually available from the model.
 - **Hyeokjun, 2026-11-13:** “사용자가 확인하기 전에는 냉장고에 저장하지 말고, 불확실한 결과에서는 재촬영이나 직접 수정으로 이동할 수 있게 해줘.” This clarified the save boundary and recovery routes.
-- **Hyeokjun, 2026-11-19:** “직접 입력과 사진 인식 결과 검토는 밑에서 올라오는 바텀시트로 바꾸고, 촬영만 전체 화면으로 유지해줘.” This distinguished review presentation from the camera flow.
 - **Ahyoon, 2026-11-20:** “openrouter를 요리 추천에 사용한다는 게 뭔 말이야? 요리 db는 사전에 구축되어 있는 거잖아” clarified the distinction between the prebuilt recipe catalog and AI recipe revision. Ahyoon later clarified that the After UAT analysis was a standalone deliverable, requested evaluator details be removed, and requested deletion of the analysis and workbook.
 - **Jaehyuk, 2026-11-19:** “magicnumber로 판단기준세우지말고 다 수치 보고 해석해” This replaced fixed pass/fail thresholds in the studies with full result tables interpreted in words.
-- **Jaehyuk, 2026-11-20:** “UI는 혁준님 것을 우선하되, 서버동작이 달라져 지원 불가능것만 제외하고, …” This set the rule for merging #24: Hyeokjun's screens, the new server's data underneath.
 
-Additional work-specific details and individual contributions are in [[Individual Records|AI-Collaboration-Report-Iteration-4-Individual-Records]].
+See the [[prompt log|AI-Collaboration-Report-Iteration-4-Prompt-Log]] for further inputs and the [[individual records|AI-Collaboration-Report-Iteration-4-Individual-Records]] for each contributor's work and review.
 
 ## 3. What AI did well
 

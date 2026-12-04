@@ -30,7 +30,8 @@
 - [[Iteration 1|AI-Collaboration-Report-Iteration-1-ko]] — 팀 보고서와 기여자 입력 기록.
 - [[Iteration 2|AI-Collaboration-Report-Iteration-2-ko]] — 팀 보고서와 기여자 입력 기록.
 - [[Iteration 3|AI-Collaboration-Report-Iteration-3-ko]] — 팀 보고서와 기여자 입력 기록.
-- [[Iteration 4|AI-Collaboration-Report-Iteration-4-ko]] — 팀 보고서와 개인별 기록.
+- [[Iteration 4|AI-Collaboration-Report-Iteration-4-ko]] — 팀 보고서와 기여자 입력 기록.
+- [[Iteration 5|AI-Collaboration-Report-Iteration-5-ko]] — 팀 보고서와 기여자 입력 기록.
 
 ## 자료
 
