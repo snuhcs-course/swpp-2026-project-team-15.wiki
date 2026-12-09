@@ -1,7 +1,5 @@
 # AI Collaboration Report – Iteration 1 (2026-09-23 to 2026-10-09)
 
-**Languages:** [[English|AI-Collaboration-Report-Iteration-1]] · [[한국어|AI-Collaboration-Report-Iteration-1-ko]]
-
 **Written by:** Hyeokjun Kweon (PM) · **Contributors:** Soohyun An, Ahyoon Choi, Jaehyuk Choi  
 **Tools:** Codex (Soohyun: GPT-6.1 Sol; Hyeokjun and Jaehyuk: model versions unrecorded); Claude chat (Ahyoon: Sonnet 5.5).
 

@@ -1,7 +1,5 @@
 # Meeting Logs
 
-**Languages:** [[English|Meeting-Logs]] · [[한국어|Meeting-Logs-ko]]
-
 These are the previously published Iteration1 summaries. Dates were confirmed by the then-PM; exact meeting times were not supplied. New meetings and current assignments require actual team records.
 
 ## Early planning: 2026-09-09 to 2026-09-25

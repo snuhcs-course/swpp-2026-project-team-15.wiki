@@ -1,6 +1,6 @@
 ﻿# Iteration 3 — Individual Contribution Records
 
-[[Team report|AI-Collaboration-Report-Iteration-3]] · [[팀 보고서|AI-Collaboration-Report-Iteration-3-ko]] · [[Contributor prompt log|AI-Collaboration-Report-Iteration-3-Prompt-Log]]
+[[Team report|AI-Collaboration-Report-Iteration-3]] · [[Contributor prompt log|AI-Collaboration-Report-Iteration-3-Prompt-Log]]
 
 These records describe each contributor's AI-assisted work and review during Iteration 3. Input prompts are kept in the shared Wiki log. Test results refer to the runs at the referenced checkpoints.
 

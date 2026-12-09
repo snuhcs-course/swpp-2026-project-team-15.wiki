@@ -2,7 +2,7 @@
 
 These records summarize the Iteration 4 AI-assisted work of Soohyun An, Hyeokjun Kweon, Ahyoon Choi, and Jaehyuk Choi. Prompt excerpts are selected examples, not complete logs. Test results retain their recorded attribution and scope.
 
-[[Team report|AI-Collaboration-Report-Iteration-4]] · [[팀 보고서|AI-Collaboration-Report-Iteration-4-ko]] · [[Contributor prompt log|AI-Collaboration-Report-Iteration-4-Prompt-Log]]
+[[Team report|AI-Collaboration-Report-Iteration-4]] · [[Contributor prompt log|AI-Collaboration-Report-Iteration-4-Prompt-Log]]
 
 ## Soohyun An
 

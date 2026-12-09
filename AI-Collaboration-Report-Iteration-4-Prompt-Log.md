@@ -2,7 +2,7 @@
 
 Selected Korean inputs from the team report, individual records, and Jaehyuk's retained prompt export. Dates are shown where recorded.
 
-[[Team report|AI-Collaboration-Report-Iteration-4]] · [[팀 보고서|AI-Collaboration-Report-Iteration-4-ko]] · [[Individual contribution records|AI-Collaboration-Report-Iteration-4-Individual-Records]]
+[[Team report|AI-Collaboration-Report-Iteration-4]] · [[Individual contribution records|AI-Collaboration-Report-Iteration-4-Individual-Records]]
 
 ## Soohyun An
 

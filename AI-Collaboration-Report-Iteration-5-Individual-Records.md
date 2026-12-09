@@ -1,6 +1,6 @@
 # Iteration 5 — Individual Contribution Records
 
-[[Team report|AI-Collaboration-Report-Iteration-5]] · [[팀 보고서|AI-Collaboration-Report-Iteration-5-ko]] · [[Contributor prompt log|AI-Collaboration-Report-Iteration-5-Prompt-Log]]
+[[Team report|AI-Collaboration-Report-Iteration-5]] · [[Contributor prompt log|AI-Collaboration-Report-Iteration-5-Prompt-Log]]
 
 These records summarize the four contributors' AI-assisted work and review. Results describe the runs recorded in their reports.
 

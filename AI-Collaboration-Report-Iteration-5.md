@@ -1,7 +1,5 @@
 # AI Collaboration Report — Iteration 5
 
-**Languages:** [[English|AI-Collaboration-Report-Iteration-5]] · [[한국어|AI-Collaboration-Report-Iteration-5-ko]]
-
 **My Little Chef · Team 15 · December 4, 2026**
 
 **Contributors:** Soohyun An · Hyeokjun Kweon · Ahyoon Choi · Jaehyuk Choi

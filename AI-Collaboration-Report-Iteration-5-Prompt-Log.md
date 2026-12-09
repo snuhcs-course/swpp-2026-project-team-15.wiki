@@ -2,7 +2,7 @@
 
 Selected inputs from four contributor records, quoted in the original Korean. Dates are shown where supplied.
 
-[[Team report|AI-Collaboration-Report-Iteration-5]] · [[팀 보고서|AI-Collaboration-Report-Iteration-5-ko]] · [[Individual contribution records|AI-Collaboration-Report-Iteration-5-Individual-Records]]
+[[Team report|AI-Collaboration-Report-Iteration-5]] · [[Individual contribution records|AI-Collaboration-Report-Iteration-5-Individual-Records]]
 
 ## Soohyun An
 

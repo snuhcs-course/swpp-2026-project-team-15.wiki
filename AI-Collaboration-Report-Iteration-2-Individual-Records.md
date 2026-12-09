@@ -1,6 +1,6 @@
 # Iteration 2 — Individual Contribution Records
 
-[[Team report|AI-Collaboration-Report-Iteration-2]] · [[팀 보고서|AI-Collaboration-Report-Iteration-2-ko]] · [[Contributor prompt log|AI-Collaboration-Report-Iteration-2-Prompt-Log]]
+[[Team report|AI-Collaboration-Report-Iteration-2]] · [[Contributor prompt log|AI-Collaboration-Report-Iteration-2-Prompt-Log]]
 
 These records consolidate supplied Iteration 2 samples. They describe the evidence available at this checkpoint, not a complete interaction history. Prompt wording is kept in the shared log to avoid duplicating long entries.
 

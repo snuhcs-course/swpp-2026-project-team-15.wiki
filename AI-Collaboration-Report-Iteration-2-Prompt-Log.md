@@ -2,7 +2,7 @@
 
 The entries below preserve selected contributor-supplied inputs. They are not complete session exports. Dates are included only where supplied; paraphrases are labeled as summaries rather than quotations.
 
-[[Team report|AI-Collaboration-Report-Iteration-2]] · [[팀 보고서|AI-Collaboration-Report-Iteration-2-ko]] · [[Individual contribution records|AI-Collaboration-Report-Iteration-2-Individual-Records]]
+[[Team report|AI-Collaboration-Report-Iteration-2]] · [[Individual contribution records|AI-Collaboration-Report-Iteration-2-Individual-Records]]
 
 ## Soohyun An
 

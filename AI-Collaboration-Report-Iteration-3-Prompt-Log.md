@@ -2,7 +2,7 @@
 
 The entries below preserve selected contributor-supplied inputs. They are not complete session exports. Dates and times are included only where supplied; times are Asia/Seoul.
 
-[[Team report|AI-Collaboration-Report-Iteration-3]] · [[팀 보고서|AI-Collaboration-Report-Iteration-3-ko]] · [[Individual contribution records|AI-Collaboration-Report-Iteration-3-Individual-Records]]
+[[Team report|AI-Collaboration-Report-Iteration-3]] · [[Individual contribution records|AI-Collaboration-Report-Iteration-3-Individual-Records]]
 
 ## Soohyun An
 

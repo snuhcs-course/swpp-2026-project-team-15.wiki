@@ -1,6 +1,6 @@
 # Iteration 1 — Individual Contribution Records
 
-[[Team report|AI-Collaboration-Report-Iteration-1]] · [[팀 보고서|AI-Collaboration-Report-Iteration-1-ko]] · [[Contributor input prompts|AI-Collaboration-Report-Iteration-1-Prompt-Log]]
+[[Team report|AI-Collaboration-Report-Iteration-1]] · [[Contributor input prompts|AI-Collaboration-Report-Iteration-1-Prompt-Log]]
 
 These are the contributors’ supplied Iteration 1 records, consolidated from the former code-repository documents. They describe work and uncertainties at that historical checkpoint, not the current integrated implementation. Authorship, dates, reported estimates and unverified boundaries are retained. Prompt sections use the shared Wiki prompt log to avoid maintaining two copies. No complete interaction-history coverage is asserted.
 

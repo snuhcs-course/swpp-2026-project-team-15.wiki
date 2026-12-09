@@ -1,7 +1,5 @@
 # AI Collaboration Report — Iteration 4
 
-**Languages:** [[English|AI-Collaboration-Report-Iteration-4]] · [[한국어|AI-Collaboration-Report-Iteration-4-ko]]
-
 **Period:** 2026-11-09 to 2026-11-20  
 **Tools:** Codex (model/version varied by session; versions are identified only where recorded)
 

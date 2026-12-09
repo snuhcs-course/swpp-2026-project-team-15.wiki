@@ -1,8 +1,6 @@
 # My Little Chef
 
-**Languages:** [[English|Home]] · [[한국어|Home-ko]]
-
-A photo-assisted fridge inventory and recipe browsing app for small households.
+An Android app that recommends dishes from ingredients you already have.
 **SNU SWPP Fall 2026 · Team 15**
 
 ## Start here
@@ -10,21 +8,20 @@ A photo-assisted fridge inventory and recipe browsing app for small households.
 | Document                                                           | Read it for                                                                      |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | [Requirements and Specifications](Requirements-and-Specifications) | Product goals, user stories, acceptance criteria and non-functional requirements |
-| [Design Documentation](Design-Documentation)                       | Android/server architecture, database, APIs and design choices                   |
+| [Design Documentation](Design-Documentation)                       | Android and server architecture, recipe catalog, APIs and design choices                   |
 | [Testing Documentation](Testing-Documentation)                     | Test plans, reproducible checks and dated results                                |
 | [Beta Testing Plan](Beta-Testing-Plan)                             | Objectives, testers, telemetry and AI evaluation for the 7–11 December beta      |
+| [Release Readiness Report](Release-Readiness-Report) | Final beta evidence and release decision |
 | [Project Management](Project-Management)                           | Schedule, meeting records and iteration coordination                             |
 | [Research Records](Research-Records)                               | Historical alternatives and prototype evidence                                   |
 
-## Current implementation — Iteration 3
+## Current implementation
 
-The app recognizes ingredients from photos or short videos and lets users review and edit the detected candidates before saving them to the fridge inventory. It supports adding and deleting ingredients and configuring commonly available ingredients. Fridge inventory, profile, onboarding, and favorite recipe IDs are stored locally using DataStore.
+My Little Chef accepts a photo, a short sweep video or typed ingredients. Users review the candidates before saving them to their fridge on the phone. The app recommends dishes, shows missing ingredients and opens the source recipe and video. An optional AI adjustment adapts a recipe to available ingredients. The source recipe remains available after an adjustment or refusal.
 
-The name-based API supports recipe recommendations, detail views, sorting, and favorites, along with recipe images and suggestions for additional ingredients to purchase. When explicitly requested by the user, the app calls the ID-based API for AI recipe Revision and allows users to compare original recipes with AI suggestions in the detail screen.
+Android keeps inventory, profile and favorites in local DataStore. FastAPI loads a file-backed catalog of dishes, structured recipes and YouTube video references. The app sends allowlisted usage and reliability events after consent. [Privacy Policy](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Privacy-Policy)
 
-The backend uses nginx, FastAPI/Uvicorn, and PostgreSQL on Oracle ARM, with OpenRouter providing image recognition and AI recipe Revision. Cooking tools and allergy information are stored locally but are not currently included in recommendation requests. AI suggestions are not verified for cooking safety or allergy suitability.
-
-Implementation checkpoint: see [[Design Documentation|Design-Documentation]] for implementation details and API contracts, and [[Testing Documentation|Testing-Documentation]] for measured results.
+The beta uses ONE Store version 1.0.1 (versionCode 2), built from [465f8b7](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/465f8b773fba242122d1d0cb300bf6ff24f1c761). [Install from ONE Store](https://m.onestore.co.kr/v2/ko-kr/app/0001013254)
 
 ## AI collaboration reports
 
