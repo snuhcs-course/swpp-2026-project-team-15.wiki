@@ -64,89 +64,35 @@ The server CI suite skipped one OpenCV-dependent test. That test passed separate
 
 ### Recipe revision
 
-**Plan.** Evaluate execution performance, revise/refuse decisions, and response quality using **128 frozen server recipes × six synthetic inventories = 768 combinations**, initially run once each. Inventory specifies presence, not quantity. Inputs go directly to the Runner without recommendation ranking or filtering.
+**Plan and setup.** Evaluate execution performance and response quality on **128 frozen server recipes × six synthetic inventories = 768 combinations**, initially once each. Inventory records presence, not quantity. This is an offline Revision test, not recommendation ranking or actual cooking. Targets follow the [Beta Testing Plan](Beta-Testing-Plan).
 
-| Inventory     | Explicitly owned ingredients                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Basic         | Cooked rice, eggs, tofu, kimchi                                                                                                            |
-| Pantry        | Cooked rice, kimchi, instant ramen, spaghetti, canned tuna, ham, fish cakes, dried seaweed, frozen shrimp                                  |
-| Vegetable     | Cooked rice, kimchi, tofu, cabbage, carrots, onion, green onion, potatoes, zucchini, eggplant, spinach, cucumber, enoki mushrooms          |
-| Protein       | Cooked rice, kimchi, eggs, pork, beef, chicken, shrimp, canned tuna, onion, green onion                                                    |
-| Sauce-limited | Cooked rice, kimchi, spaghetti, sliced bread, eggs, tofu, pork, shrimp, onion, green onion, carrots, cabbage, tomatoes, potatoes, zucchini |
-| Balanced      | Sauce-limited inventory plus canned tuna, dried seaweed, gochujang, vinegar, oyster sauce, mayonnaise, tomato sauce, cheese, butter        |
+Baseline code `a2fd094` used OpenRouter `google/gemini-2.5-flash-lite` at temperature 0 with a 4,096-token cap. Direct Gemini `gemini-3.5-flash-lite` and OpenAI `gpt-6-luna` judged identical saved responses using the same [binary A–E rubric](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/27de11f/docs/reviews/revision-evaluation-rubric-v1.md). Recipe Pass requires all applicable criteria to pass. Refusals use A only.
 
-All inventories additionally assume **ten staples/water items**: soy sauce, red pepper flakes, ground sesame seeds, minced garlic, water, sugar, salt, cooking oil, sesame oil, and black pepper.
+**Human reference.** Soohyun An labeled a fixed-seed, inventory-stratified sample of 100 Gemini-valid responses without using Judge scores for selection. Four defective sources were excluded, leaving **96 responses: 56 revised and 40 refused**. Judge scores were compared with these Human labels.
 
-| Role              | Provider and model                        | Settings                                                         |
-| ----------------- | ----------------------------------------- | ---------------------------------------------------------------- |
-| Baseline Revision | OpenRouter `google/gemini-2.5-flash-lite` | Code `a2fd094`<br>Temperature 0, token cap 4,096                 |
-| Gemini Judge      | Direct Gemini `gemini-3.5-flash-lite`     | Temperature 0, token cap 1,800                                   |
-| GPT Judge         | Direct OpenAI `gpt-6-luna`                | Reasoning `medium`<br>419 valid cases at cap 4,096, 219 at 8,192 |
+**Results · December 10, 2026, summarized December 13.** After rerunning 25 transport failures, outcomes for the same 768 combinations were **197 revised, 441 refused, 23 unchanged and 107 failed**.
 
-Both judges receive identical saved responses with the same prompt, schema, and [binary rubric](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/27de11f/docs/reviews/revision-evaluation-rubric-v1.md), version `revision-evaluation-a-e/2026-11-27`. Targets below follow the [Beta Testing Plan](Beta-Testing-Plan).
+| Execution metric | Target | Result |
+| --- | --- | --- |
+| Processing latency, p50 / p95 | - | 2.671 / 9.034 s, 483 initial model-invoking cases |
+| Validation failures | ≤10% | 75/768 (9.8%), met |
+| All execution failures | - | 107/768 (13.9%) |
 
-**Human reference.** Soohyun An conducted the evaluation and supplied labels. The planned scale was approximately 1,000 automated and 100 Human cases. From Gemini-valid results, fixed-seed hash ordering selected ten revised cases per inventory (60), plus seven refusals each from Basic/Pantry/Vegetable/Protein and six each from Sauce-limited/Balanced (40), without using Judge scores. Excluding four defective source-recipe cases left **96 responses: 56 revised + 40 refused, covering 70 source recipes**.
+Latency includes preparation, validation and re-asks, excluding checkpoint persistence and separate reruns. The other 285 initial cases required no model call.
 
-| Binary criterion             | Pass condition                                                                                                     |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| A. Request handling          | Appropriate revise/refuse decision, completed request, and valid refusal reason.                                   |
-| B. Ingredient choices        | Omissions/substitutions respect inventory and preserve necessary functions, uses, and ingredient-form constraints. |
-| C. Cooking adjustments       | Required step edits, quantities, preparation, timing, and order are appropriate and complete.                      |
-| D. Internal consistency      | Final ingredients, steps, and tips agree without explicit contradictions or stale instructions.                    |
-| E. User-visible explanations | Actual substantive changes, displayed categories, and reasons are explained accurately and completely.             |
+| Quality measure | Target | Gemini | GPT |
+| --- | --- | --- | --- |
+| Human–Judge Pass/Fail agreement | ≥80% | 235/317 (74.1%), below | 266/320 (83.1%), met |
+| Binary correlation, MCC | - | 0.243 | 0.637 |
+| Recipe Pass · matched revised responses | ≥90% | 142/185 (76.8%), below | 44/185 (23.8%), below |
 
-A always receives Pass/Fail. B–E receive N/A only when no subject exists. Refusals use A alone. Criteria are independent. A recipe defect does not automatically fail E. **Recipe Pass requires all applicable A–E criteria to pass**, including explanations. N/A is not relabeled Pass.
+Both Judges evaluated 638 revised/refused responses. Gemini produced 14 invalid judgments, including 12 revised cases, leaving **185 jointly valid revisions** for comparison. Agreement and MCC use jointly scored A–E items, excluding N/A. Invalid judgments are not counted as Revision failures. Human Recipe Pass was **21/56 (37.5%)**. Different Judge settings, Gemini-valid sampling and a single Human evaluator limit generalization.
 
-**Results.** Reports dated December 10, summarized December 13, 2026. After separately rerunning 25 Pantry transport failures, final outcomes for the same 768 combinations were **197 revised, 441 refused, 23 unchanged, 75 validation failures, 31 response errors, and one API/transport error**. Original records were retained. Execution failures comprise validation, response, and API errors.
+**Failures and follow-up.** Failures comprised 75 validation failures, 31 output-length errors and one API/transport error. Human review found stale instructions, ingredient-form mismatches and inaccurate explanations. A six-case paired prompt pilot showed no demonstrated improvement and was not adopted.
 
-| Execution metric                                | Threshold | Recorded result                                                            |
-| ----------------------------------------------- | --------- | -------------------------------------------------------------------------- |
-| Processing latency, p50 / p95                   | -         | **2.671 / 9.034 s**, 483 initial model-invoking cases                      |
-| Validation failures                             | ≤10%      | **75/768 (9.8%), within target**                                           |
-| All execution failures                          | -         | **107/768 (13.9%)**                                                        |
-| Initial model-invoking cases requiring a re-ask | -         | **145/483 (30.0%)**                                                        |
-| Model requests / HTTP attempts                  | -         | **663 / 663** (initial runs: 628 + transport-error reruns: 35)             |
-| Known input / output tokens and cost            | -         | **916,986 / 548,721 tokens, $0.30868221** (Revision only, known subtotals) |
+**Methods and evidence:** [execution performance](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/27de11f/docs/reviews/revision-performance-en.md) · [Human sampling and Judge comparison](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/27de11f/docs/reviews/revision-judge-comparison-en.md) · [Judge-rated quality](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/27de11f/docs/reviews/revision-quality-en.md) · [commands and provider settings](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/27de11f/research/experiments/revision_evaluation/README.md) · [pilot](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/27de11f/docs/reviews/revision-improvement-pilot-ko.md). The [full setup and supplementary A–D analysis](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Testing-Documentation/6c5d2531b166dedfaceb440b6851a16a4d452fa9#recipe-revision) remain in the prior Wiki revision. Raw recipes, observations and Human labels are not public, so full reproduction requires the retained artifacts.
 
-**Measurement scope.** Validation failures use all 768 combinations, including **285 without a model call: 262 prescreen refusals for missing namesake ingredients and 23 unchanged recipes with all ingredients available**. Prescreen decisions still require A evaluation. Latency covers the other 483 initial cases, including preparation, validation, re-asks, and failures. Checkpoint persistence and separate rerun times are excluded.
-
-A validation re-ask sends corrective feedback to the model. The 793 execution records (768 initial + 25 reruns) contained 155 re-asks and no automatic HTTP retries. Resource totals include reruns. Unknown usage/cost for 26 API-error records accounts for the incomplete subtotals.
-
-**Judge agreement and quality.** Judges evaluated **638 completed revised/refused responses**, excluding unchanged cases and generation failures. Gemini returned 624 valid judgments and 14 output-contract rejections. GPT returned 638 valid judgments. Rejected Judge outputs are not Revision Fails and are never imputed as Pass, Fail, or N/A.
-
-| Evaluation population      | Metric                    | Threshold |                     Gemini |                       GPT |
-| -------------------------- | ------------------------- | --------- | -------------------------: | ------------------------: |
-| Human sample: 96 responses | Pass/Fail agreement       | ≥80%      | **235/317 (74.1%), below** |  **266/320 (83.1%), met** |
-| Human sample: 96 responses | Correlation, MCC          | -         |                  **0.243** |                 **0.637** |
-| Human sample: 96 responses | Human Fails detected      | -         |          **23/86 (26.7%)** |         **76/86 (88.4%)** |
-| Human sample: 96 responses | Human Passes labeled Fail | -         |                     **19** |                    **44** |
-| Matched revisions: 185     | Recipe Pass               | ≥90%      | **142/185 (76.8%), below** | **44/185 (23.8%), below** |
-| Matched refusals: 439      | A Pass                    | -         |        **408/439 (92.9%)** |       **429/439 (97.7%)** |
-
-Agreement and MCC use jointly scored **A–E items**, not recipe counts, excluding N/A. Gemini marked three items N/A that Human scored. **Matthews correlation coefficient (MCC)** ranges from −1 to +1 and measures association between binary decisions using all four Pass/Fail combinations. GPT showed stronger agreement with Human labels and a higher false-Fail count.
-
-Of 197 revised responses, Gemini's outputs for 12 failed validation, while all GPT judgments were valid. Direct comparison therefore uses **185 jointly valid revisions**. The other two Gemini rejections were refusals, leaving 439 matched refusals. The four source-defect exclusions affect only Human comparison: Judges were not instructed to screen out defective sources, so these remain in automated results.
-
-**Supplementary analysis.** E assesses user-visible explanations separately from cooking instructions. The **post-hoc** A–D analysis below isolates recipe-content criteria. A–E remains the primary metric with its original target.
-
-| Revised-response population | Criteria all passed |         Human |          Gemini |            GPT |
-| --------------------------- | ------------------- | ------------: | --------------: | -------------: |
-| Human-reviewed: 56          | A–E                 | 21/56 (37.5%) |   41/56 (73.2%) |  11/56 (19.6%) |
-| Human-reviewed: 56          | A–D, excluding E    | 26/56 (46.4%) |   41/56 (73.2%) |  20/56 (35.7%) |
-| All matched valid: 185      | A–E                 |             - | 142/185 (76.8%) | 44/185 (23.8%) |
-| All matched valid: 185      | A–D, excluding E    |             - | 144/185 (77.8%) | 72/185 (38.9%) |
-
-**Failure analysis.** Validation failures comprised unavailable-ingredient mentions (35), missing explanations (16), unavailable ingredients used (15), main ingredients dropped (5), and invalid references (4). All 31 response errors reached the output-length limit. Human review identified stale instructions, ingredient-form mismatches, and inaccurate explanations. For E, Gemini missed 23 of 25 Human Fails. GPT missed one and labeled 11 Human Passes as Fail.
-
-**Follow-up.** A six-case paired ingredient-form prompt pilot produced six revised responses for Baseline versus five and one validation failure for Candidate. Whole-garlic instructions persisted. The request did not explicitly supply the available minced-garlic form. Improvement was not demonstrated, so the candidate was not adopted.
-
-**Scope and limitations.** Results concern offline Revision-response quality, not actual cooking success, recommendation usefulness, or current deployed-build quality. Repeated recipes, selection from Gemini-valid results, differing Judge settings, and unmeasured Human inter-rater reliability limit generalization.
-
-**Reproducibility.** Original recipe snapshots, case manifests, saved responses/judgments, and Human labels are not published. Reproduction requires access to the retained artifacts and their settings.
-
-**Detailed evidence:** [execution performance](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/27de11f/docs/reviews/revision-performance-en.md) · [Human–Judge comparison](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/27de11f/docs/reviews/revision-judge-comparison-en.md) · [Judge-rated quality](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/27de11f/docs/reviews/revision-quality-en.md) · [improvement pilot (Korean)](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/27de11f/docs/reviews/revision-improvement-pilot-ko.md).
-
-**Earlier evaluation.** A separate 36-case study (12 recipes × three inventories) produced 36/36 schema-valid replies. Post-check acceptance was 21/27 (77.8%, below the 85% target), refusal recall was 9/12 (75.0%, below 80%), and median latency was 1.4 s (within 8 s). Its inputs and metrics differ from the expanded study above. The [historical plan, thresholds, results, and follow-up](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Testing-Documentation/bc5f2c484b80678c93967570e2dab422a3ff1c1f#recipe-revision) remain available in the December 9 Wiki version.
+**Earlier frozen evaluation.** A separate committed 36-case set produced 36/36 schema-valid replies, validator acceptance of 21/27 (77.8%, below 85%), refusal recall of 9/12 (75.0%, below 80%), and median latency of 1.4 s (within 8 s). [Frozen cases, original thresholds and historical results](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Testing-Documentation/bc5f2c484b80678c93967570e2dab422a3ff1c1f#recipe-revision).
 
 ### Ingredient recognition
 
