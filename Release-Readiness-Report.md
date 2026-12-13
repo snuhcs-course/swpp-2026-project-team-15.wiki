@@ -1,6 +1,10 @@
 # Release Readiness Report
 
-**My Little Chef · Team 15 · Interim report · Evidence through December 9, 2026, 16:20 KST**
+**My Little Chef · Team 15 · Interim report · Updated December 13, 2026**
+
+**Field-beta evidence cutoff:** December 9, 2026, 16:20 KST.
+
+**December 13 update:** Added completed offline Revision evaluation results.
 
 ## 1. Executive Summary and Release Decision
 
@@ -37,7 +41,7 @@ The final comparison will add survey results, return usage on December 10–11 a
 
 ## 3. App-Specific AI Quality Evaluation
 
-**Recipe revision.** An earlier controlled run covered 36 fixed cases. All 36 responses met the schema. The validator accepted 21/27 non-refusal replies (77.8%) against that experiment's 85% gate. Refusal recall was 9/12 (75.0%) against its 80% gate. In a separate post-alpha scripted case, a response that reintroduced an unavailable ingredient under an alias was rejected. The current beta window contains zero revision events. The planned quality target is 90% with human–judge agreement of at least 80%. The corresponding final evaluation results are pending. [Controlled cases](https://github.com/snuhcs-course/swpp-2026-project-team-15/tree/465f8b773fba242122d1d0cb300bf6ff24f1c761/research/experiments/dish_revision) · [Alias regression](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/33)
+**Recipe revision.** An earlier controlled run covered 36 fixed cases. All 36 responses met the schema. The validator accepted 21/27 non-refusal replies (77.8%) against that experiment's 85% gate. Refusal recall was 9/12 (75.0%) against its 80% gate. In a separate post-alpha scripted case, a response that reintroduced an unavailable ingredient under an alias was rejected. The current beta window contains zero revision events. The planned quality target is 90% with human–judge agreement of at least 80%. **December 13 offline update:** 768 recipe–inventory combinations were executed, with 638 revised/refused responses evaluated by Gemini and GPT. Human–Judge agreement on 96 reviewed responses was 74.1% and 83.1%, respectively. Recipe Pass on 185 matched valid revised responses was 76.8% and 23.8%, below the 90% target. [Evaluation results and limitations](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Testing-Documentation#recipe-revision). [Controlled cases](https://github.com/snuhcs-course/swpp-2026-project-team-15/tree/465f8b773fba242122d1d0cb300bf6ff24f1c761/research/experiments/dish_revision) · [Alias regression](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/33)
 
 **Ingredient recognition.** A method check from roughly two independent fridge scenes found multi-frame recall of 60.0–76.7%, with false recognition of 69.7–78.3% and 10.0–13.2 edits per scan. False recognition and correction effort exceeded the planned limits of 30% and six edits. Seven field recognition uses show engagement. Their correctness needs reviewed ground truth or tester feedback. The planned 30-scene evaluation requires independently checked labels. [[Testing Documentation|Testing-Documentation]]
 
