@@ -1,6 +1,6 @@
 # My Little Chef — Testing Documentation
 
-**Team 15 · Updated December 13, 2026**
+**Team 15 · Updated December 13, 2026 · version 1.2**
 
 **Field-beta evidence cutoff:** December 9, 2026, 16:20 KST.
 
@@ -17,7 +17,7 @@
 
 [Submission-build CI and artifacts](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/47336988020) · [Deployment run](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/47337588133)
 
-**Revision history.** v0.1–0.8 introduced test plans, coverage, AI evaluation and UAT Cycle 1 (October 20–November 20). v0.9 added Cycle 2 and alpha (December 2). v1.0 corrected SUS and added the December 4 emulator results. v1.1 records the merged build and condenses historical evidence. The December 13 update adds the expanded Revision evaluation and Human–Judge comparison.
+**Revision history.** v0.1–0.8 introduced test plans, coverage, AI evaluation and UAT Cycle 1 (October 20–November 20). v0.9 added Cycle 2 and alpha (December 2). v1.0 corrected SUS and added the December 4 emulator results. v1.1 records the merged build and condenses historical evidence. v1.2 (December 13) adds the expanded Revision evaluation and Human–Judge comparison.
 
 ## 1. Test responsibility and schedule
 
@@ -158,10 +158,10 @@ Of 197 revised responses, Gemini's outputs for 12 failed validation, while all G
 
 **Plan.** The five frozen stories and 11 Given/When/Then criteria are in Requirements and Specifications. Exercise scan correction, inventory changes, recommendations, recipe detail and AI revision. Record the device, build, expected and observed outcome, and remaining failures. The UAT workbook records results by tester and step.
 
-| Round                 | Evidence                                                      | Follow-up                                                                                                                                                          |
-| --------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cycle 1 · November 16 | 71/71 executed stages accepted on a Galaxy S22.               | Clarify duplicate feedback and photo wait-time expectations. [Workbook](https://docs.google.com/spreadsheets/d/1J7aPDev5ue1Ab3ggGa_JhIbkcWJWh0sTdccf44wXyJQ/edit). |
-| Cycle 2 · November 23 | Two Galaxy S23 testers. 131 accepted, 5 rejected, 6 untested. | Four rejected camera-permission steps and one fridge manage-mode step. See the accompanying workbook and UAT analysis.                                             |
+| Round                 | Evidence                                                      | Follow-up                                                                                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cycle 1 · November 16 | 71/71 executed stages accepted on a Galaxy S22.               | Clarify duplicate feedback and photo wait-time expectations. [Workbook](https://docs.google.com/spreadsheets/d/1J7aPDev5ue1Ab3ggGa_JhIbkcWJWh0sTdccf44wXyJQ/edit).                                                     |
+| Cycle 2 · November 23 | Two Galaxy S23 testers. 131 accepted, 5 rejected, 6 untested. | Four rejected camera-permission steps and one fridge manage-mode step. See the accompanying workbook and UAT analysis. [Workbook](https://docs.google.com/spreadsheets/d/1pGaCDLnEFAsU4gy25Qosk47YvPtdDBLL0ZCNYGV9fLo) |
 
 HE/UAT changes added review and undo paths, a clearer recipe-refresh state, and cooking guidance. [PR 30](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/30). The [December 4 redesign](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/34) refines layout, search, sorting, profile and light/dark styling. The latest verification is automated. A device-based visual pass for the redesign remains open. See the linked earlier Wiki revision for the detailed HE and Cycle 1 record.
 

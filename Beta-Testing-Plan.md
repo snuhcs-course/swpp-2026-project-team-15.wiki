@@ -1,12 +1,13 @@
 # My Little Chef — Beta Testing Plan
 
-**Team 15 · Iteration 5 · 2026-11-29 · version 1.0**
+**Team 15 · Iteration 5 · 2026-12-13 · version 1.1**
 
 ## Revision history
 
-| Version | Date       | Changes and reason      |
-| ------- | ---------- | ----------------------- |
-| 1.0     | 2026-11-29 | First published version |
+| Version | Date | Changes and reason |
+| --- | --- | --- |
+| 1.0 | 2026-11-29 | First published version |
+| 1.1 | 2026-12-13 | Added Revision evaluation results. Original plan and targets retained. |
 
 - **App.** Add what is in your fridge by photo, short video or typing, get dishes you can cook, and follow a recipe revised to what you have. Android 8 or later.
 - **Beta build.** Version 1.0.1 on [ONE Store](https://m.onestore.co.kr/v2/ko-kr/app/0001013254), an update to version 1.0.0 that has been live since 23 November.
@@ -85,7 +86,8 @@ A revised recipe passes when it passes every rubric criterion that applies to it
 | D. Recipe consistency | Ingredients, steps and preparation agree with each other |
 | E. Change explanation | Every change is explained to the user accurately |
 
-- **Recipe revision now.** Rule checks pass at 5.3% and 8.6% failures, while prompts are still 0.65 to 0.70 of their original size against a 0.60 target. The earlier LLM judge on a 0 to 2 scale agreed with human ratings on 81.0% of items but had a rank correlation of only ρ = −0.10 over 27 development cases. It will be checked again with the binary rubric on the larger set.
+- **Recipe revision at plan publication (November 29).** Rule checks pass at 5.3% and 8.6% failures, while prompts are still 0.65 to 0.70 of their original size against a 0.60 target. The earlier LLM judge on a 0 to 2 scale agreed with human ratings on 81.0% of items but had a rank correlation of only ρ = −0.10 over 27 development cases. It will be checked again with the binary rubric on the larger set.
+- **December 13 Revision results.** Completed 768 execution cases, 638 eligible Judge inputs, and 96 retained Human reviews. Human–Judge agreement was 74.1% for Gemini and 83.1% for GPT. The 90% quality target was not demonstrated. [Results, methodology, and limitations](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Testing-Documentation#recipe-revision).
 - **Recognition now.** A six-clip pilot found more items from several video frames than from one photo, but 74 to 78% of the items it listed were wrong. The 30-scene set is still being collected.
 - **Failures.** Every failed recipe and wrong item is sorted by cause, such as an invented ingredient or a look-alike item.
 - **Beta input.** The beta shows refusal and error rates per dish, how many recognised items users keep, and whether revised recipes are cooked to the end. Bad outputs that testers describe are recreated offline and added to the test sets.

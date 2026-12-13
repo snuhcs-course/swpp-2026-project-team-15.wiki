@@ -11,7 +11,7 @@ An Android app that recommends dishes from ingredients you already have.
 | [Design Documentation](Design-Documentation)                       | Android and server architecture, recipe catalog, APIs and design choices                   |
 | [Testing Documentation](Testing-Documentation)                     | Test plans, reproducible checks and dated results                                |
 | [Beta Testing Plan](Beta-Testing-Plan)                             | Objectives, testers, telemetry and AI evaluation for the 7–11 December beta      |
-| [Release Readiness Report](Release-Readiness-Report) | Final beta evidence and release decision |
+| [Release Readiness Report](Release-Readiness-Report) | Beta evidence, remaining risks and provisional release decision |
 | [Project Management](Project-Management)                           | Schedule, meeting records and iteration coordination                             |
 | [Research Records](Research-Records)                               | Historical alternatives and prototype evidence                                   |
 
