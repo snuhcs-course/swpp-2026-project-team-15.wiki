@@ -1,23 +1,23 @@
 # My Little Chef — Testing Documentation
 
-**Team 15 · Updated December 13, 2026 · version 1.2**
+**Team 15 · Updated December 13, 2026 · version 1.3**
 
-**Field-beta evidence cutoff:** December 9, 2026, 16:20 KST.
+**Field-beta evidence period:** December 7–11, 2026, KST. Verified against the log downloaded December 13.
 
 **Beta build:** Version 1.0.1 (versionCode 2), source [465f8b7](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/465f8b773fba242122d1d0cb300bf6ff24f1c761)
 
-| Evidence                                 | Result                                                                                                                    |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Beta source checkpoint                   | Server, Android and ARM CI passed. Oracle reported the same commit and returned ready.                                    |
-| Automated tests                          | Server 1,258 passed, 1 skipped. Android JVM 190 passed.                                                                   |
-| Emulator on the preceding build          | 17 selected instrumentation tests passed across the Debug and CloudTest variants. A scripted end-to-end flow also passed. |
-| UAT Cycle 2                              | 131 accepted, 5 rejected, 6 untested. Acceptance was 96.3% of executed steps.                                             |
-| Alpha                                    | Four testers, 17 unaided completions and 3 with difficulty across 20 tasks. Mean SUS 75.625/100.                          |
-| Field beta through December 9, 16:20 KST | 90 events from two opt-in installs using 1.0.1. Final feedback and measurements cover December 7–11.                      |
+| Evidence                        | Result                                                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Beta source checkpoint          | Server, Android and ARM CI passed. Oracle reported the same commit and returned ready.                                    |
+| Automated tests                 | Server 1,258 passed, 1 skipped. Android JVM 190 passed.                                                                   |
+| Emulator on the preceding build | 17 selected instrumentation tests passed across the Debug and CloudTest variants. A scripted end-to-end flow also passed. |
+| UAT Cycle 2                     | 131 accepted, 5 rejected, 6 untested. Acceptance was 96.3% of executed steps.                                             |
+| Alpha                           | Four testers, 17 unaided completions and 3 with difficulty across 20 tasks. Mean SUS 75.625/100.                          |
+| Field beta                      | 351 events from eight opt-in installs across 25 sessions on version 1.0.1, December 7–11 KST.                             |
 
 [Submission-build CI and artifacts](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/47336988020) · [Deployment run](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/47337588133)
 
-**Revision history.** v0.1–0.8 introduced test plans, coverage, AI evaluation and UAT Cycle 1 (October 20–November 20). v0.9 added Cycle 2 and alpha (December 2). v1.0 corrected SUS and added the December 4 emulator results. v1.1 records the merged build and condenses historical evidence. v1.2 (December 13) adds the expanded Revision evaluation and Human–Judge comparison.
+**Revision history.** v0.1–0.8 introduced test plans, coverage, AI evaluation and UAT Cycle 1 (October 20–November 20). v0.9 added Cycle 2 and alpha (December 2). v1.0 corrected SUS and added the December 4 emulator results. v1.1 records the merged build and condenses historical evidence. v1.2 (December 13) adds the expanded Revision evaluation and Human–Judge comparison. v1.3 (December 13) replaces interim telemetry with verified results for the planned December 7–11 Beta period.
 
 ## 1. Test responsibility and schedule
 
@@ -175,6 +175,21 @@ HE/UAT changes added review and undo paths, a clearer recipe-refresh state, and 
 | Broad recognition categories and incorrect candidates          | Test approved, representative scenes with checked labels.                                                                                 |
 | Repeat scrolling and haptics at a sheet boundary               | Reproduce on the release candidate. [PR 32](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/32) was closed without merge. |
 
-**Field beta.** December 7–11 on ONE Store 1.0.1. The December 9 snapshot records 90 events from two opt-in installs. The [[Release Readiness Report|Release-Readiness-Report]] gives the interim reliability, latency and workflow results. The final testing record will include tester feedback and verified defect retests. [[Beta Testing Plan|Beta-Testing-Plan]]
+**Field beta.** December 7–11 KST on ONE Store 1.0.1. The verified log records **351 events from eight opt-in installs and 25 sessions**.
+
+| Measure                                 | Target                           | Result                                           |
+| --------------------------------------- | -------------------------------- | ------------------------------------------------ |
+| Ingredient entry → successful dish list | ≥90%                             | 8/12 (66.7%), below                              |
+| Successful dish list → recipe opened    | ≥70%                             | 8/11 (72.7%), met                                |
+| Revision failures                       | ≤10%                             | 1/9 (11.1%), above                               |
+| Installs recording cooking completion   | ≥50% of testers                  | 2/8 installs; tester denominator unverified      |
+| Received crash / ANR reports            | ANR <1% of eligible install-days | 0 / 0; Android 11+ exposure unknown              |
+| Server 5xx / matched API requests       | ≤2%                              | 0/195, met; requests include all client versions |
+
+Median / nearest-rank p95 client response times were **3,506 / 4,565 ms** for recognition (n=24), **6,273 / 10,590 ms** for dish lists (n=18), and **2,607 / 4,292 ms** for Revision (n=9). All three medians exceeded 500 ms. First ingredient → successful dish list took a median 79.8 s among eight completed sessions, meeting the three-minute target.
+
+Exposure is nine KST install-days. Zero ANR reports do not establish the <1% target. Revision outcomes were six revised, two refused and one failed.
+
+**Beta feedback.** Testers found recognition and ingredient entry convenient, and reported AI-suggestion display and scrolling issues. The [[Release Readiness Report|Release-Readiness-Report]] summarizes these reports, verification status and remaining risks. [[Beta Testing Plan|Beta-Testing-Plan]]
 
 [Earlier Wiki revision](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Testing-Documentation/e6991c854b2885a25ed67156918d59e3db66e845)
