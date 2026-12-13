@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary and Release Decision
 
-The field beta ran December 7–11 KST on ONE Store version **1.0.1** (versionCode **2**). The evaluated Android source commit is [`465f8b773fba242122d1d0cb300bf6ff24f1c761`](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/465f8b773fba242122d1d0cb300bf6ff24f1c761). The release build used 1.0.1 version metadata with that source. The production server reported the same commit at the December 9 check. Four in-class testers participated. Telemetry recorded eight opt-in installations. [ONE Store](https://m.onestore.co.kr/v2/ko-kr/app/0001013254) · [[Beta Testing Plan|Beta-Testing-Plan]]
+The field beta ran December 7–11 KST on ONE Store version **1.0.1** (versionCode **2**). The evaluated Android source commit is [`465f8b773fba242122d1d0cb300bf6ff24f1c761`](https://github.com/snuhcs-course/swpp-2026-project-team-15/commit/465f8b773fba242122d1d0cb300bf6ff24f1c761). The release build used 1.0.1 version metadata with that source. The production server reported the same commit at the December 9 check. Four in-class testers participated. Telemetry recorded eight opt-in installations. [ONE Store](https://m.onestore.co.kr/v2/ko-kr/app/0001013254) · [Beta Testing Plan](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Beta-Testing-Plan)
 
 **Release assessment: Conditionally ready for limited release.** Beta feedback did not identify an app-wide blocker, and testers used recognition, ingredient entry and recipe recommendations. Repeated-refusal and empty AI-suggestion screens remain unresolved in specific paths. Response-time and some workflow and offline AI-quality targets were missed. These limitations require follow-up before broader release.
 
@@ -73,7 +73,7 @@ The method check used roughly **two independent fridge scenes**.
 | False recognition | ≤30% | 69.7–78.3%, above |
 | Correction effort | ≤6 edits per scan | 10.0–13.2, above |
 
-Recognition accuracy on Beta inputs was not measured. [[Testing Documentation|Testing-Documentation]]
+Recognition accuracy on Beta inputs was not measured. [Testing Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Testing-Documentation)
 
 ## 4. Defects, Regression Evidence, and Test Readiness
 
@@ -85,7 +85,7 @@ Recognition accuracy on Beta inputs was not measured. [[Testing Documentation|Te
 | Boundary scrolling and haptics in the recognition sheet              | Testers still report vibration and screen shaking. Reproduction remains open.                                                               | Beta feedback. PR #32 closed without merge.                                                                           |
 | AI-suggestion display                                                | Tester reports need reproduction.                                                                                                           | Cooking start can reopen a refused suggestion. Another tester reported an empty suggestion when tuna was unavailable. |
 
-Server, Android and ARM CI passed at the evaluated source commit. The server passed 1,258 tests with one skipped and Android passed 190 JVM tests. The separate scripted end-to-end and 17 selected instrumentation checks ran on the earlier `4124662` build. [Candidate CI](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/47336988020) · [PR #33](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/33) · [PR #32](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/32) · [[Testing Documentation|Testing-Documentation]]
+Server, Android and ARM CI passed at the evaluated source commit. The server passed 1,258 tests with one skipped and Android passed 190 JVM tests. The separate scripted end-to-end and 17 selected instrumentation checks ran on the earlier `4124662` build. [Candidate CI](https://github.com/snuhcs-course/swpp-2026-project-team-15/actions/runs/47336988020) · [PR #33](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/33) · [PR #32](https://github.com/snuhcs-course/swpp-2026-project-team-15/pull/32) · [Testing Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Testing-Documentation)
 
 Testers found recognition and ingredient entry convenient. They also reported label-orientation and categorization limitations. Requested improvements include greater recommendation variety and easier correction of ingredient availability.
 

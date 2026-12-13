@@ -64,7 +64,7 @@ The server CI suite skipped one OpenCV-dependent test. That test passed separate
 
 ### Recipe revision
 
-**Plan and setup.** Evaluate execution performance and response quality on **128 frozen server recipes × six synthetic inventories = 768 combinations**, initially once each. Inventory records presence, not quantity. This is an offline Revision test, not recommendation ranking or actual cooking. Targets follow the [Beta Testing Plan](Beta-Testing-Plan).
+**Plan and setup.** Evaluate execution performance and response quality on **128 frozen server recipes × six synthetic inventories = 768 combinations**, initially once each. Inventory records presence, not quantity. This is an offline Revision test, not recommendation ranking or actual cooking. Targets follow the [Beta Testing Plan](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Beta-Testing-Plan).
 
 Baseline code `a2fd094` used OpenRouter `google/gemini-2.5-flash-lite` at temperature 0 with a 4,096-token cap. Direct Gemini `gemini-3.5-flash-lite` and OpenAI `gpt-6-luna` judged identical saved responses using the same [binary A–E rubric](https://github.com/snuhcs-course/swpp-2026-project-team-15/blob/27de11f/docs/reviews/revision-evaluation-rubric-v1.md). Recipe Pass requires all applicable criteria to pass. Refusals use A only.
 
@@ -136,6 +136,6 @@ Median / nearest-rank p95 client response times were **3,506 / 4,565 ms** for re
 
 Exposure is nine KST install-days. Zero ANR reports do not establish the <1% target. Revision outcomes were six revised, two refused and one failed.
 
-**Beta feedback.** Testers found recognition and ingredient entry convenient, and reported AI-suggestion display and scrolling issues. The [[Release Readiness Report|Release-Readiness-Report]] summarizes these reports, verification status and remaining risks. [[Beta Testing Plan|Beta-Testing-Plan]]
+**Beta feedback.** Testers found recognition and ingredient entry convenient, and reported AI-suggestion display and scrolling issues. The [Release Readiness Report](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Release-Readiness-Report) summarizes these reports, verification status and remaining risks. [Beta Testing Plan](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Beta-Testing-Plan)
 
 [Earlier Wiki revision](https://github.com/snuhcs-course/swpp-2026-project-team-15/wiki/Testing-Documentation/e6991c854b2885a25ed67156918d59e3db66e845)
